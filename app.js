@@ -525,6 +525,7 @@ function showToast(message, type = 'success') {
 // キーボードショートカットの設定
 function setupKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.defaultPrevented) return;
         // Ctrl/Cmd + D でダークモード切り替え
         if ((e.ctrlKey || e.metaKey) && e.key === 'd') {
             e.preventDefault();
@@ -561,7 +562,8 @@ function toggleTheme() {
     const icon = document.querySelector('#theme-toggle i');
 
     html.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
+    try { localStorage.setItem('theme', newTheme); } catch { /* タブ内だけで切替 */ }
+    themeLabel(newTheme);
 
     // アイコンを変更
     if (newTheme === 'dark') {
@@ -573,7 +575,9 @@ function toggleTheme() {
 
 // 保存されたテーマを読み込む
 function loadTheme() {
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    let savedTheme = 'light';
+    try { if (localStorage.getItem('theme') === 'dark') savedTheme = 'dark'; } catch {}
+    themeLabel(savedTheme);
     const html = document.documentElement;
     const icon = document.querySelector('#theme-toggle i');
 
@@ -691,3 +695,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // ツールチップの初期化
     initTooltips();
 });
+
+function themeLabel(theme) {
+    const button = document.getElementById('theme-toggle');
+    button.querySelector('span').textContent = theme === 'dark' ? 'ライト表示' : 'ダーク表示';
+    button.setAttribute('aria-label', button.textContent.trim() + 'に切り替える');
+}
+document.getElementById('start').addEventListener('click', () => {
+    const tab = document.getElementById('keygen-tab');
+    tab.click();
+    tab.focus();
+});
+for (const [panel, field] of [['encrypt','plaintext'], ['decrypt','ciphertext']]) {
+    const container = document.getElementById(panel);
+    const result = document.getElementById(panel+'ed-result');
+    container.addEventListener('input', () => result.replaceChildren());
+    container.querySelectorAll('button[onclick]').forEach(button => {
+        button.addEventListener('click', () => result.replaceChildren());
+    });
+    document.getElementById('clear-'+panel).addEventListener('click', () => {
+        const input = document.getElementById(field);
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (field === 'plaintext') document.getElementById('plaintext-result').replaceChildren();
+        input.focus();
+    });
+}
