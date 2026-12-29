@@ -364,96 +364,28 @@ function decrypt() {
 }
 
 // クリップボードにコピー
-function copyToClipboard(text) {
-    navigator.clipboard.writeText(text).then(() => {
-        // 成功メッセージを表示
-        const toast = document.createElement('div');
-        toast.className = 'copy-toast';
-        toast.innerHTML = '<i class="fas fa-check-circle"></i> クリップボードにコピーしました';
-        toast.style.cssText = `
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            background: linear-gradient(135deg, var(--success-color), #34d399);
-            color: white;
-            padding: 1rem 1.5rem;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-weight: 600;
-            z-index: 9999;
-            animation: slideInRight 0.3s ease-out;
-        `;
-        document.body.appendChild(toast);
-
-        setTimeout(() => {
-            toast.style.animation = 'slideOutRight 0.3s ease-out';
-            setTimeout(() => toast.remove(), 300);
-        }, 2000);
-    }).catch(err => {
-        console.error('コピーに失敗しました:', err);
-        alert('コピーに失敗しました');
-    });
+async function copyToClipboard(text) {
+    const button = document.querySelector('#encrypted-result .key-display button');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    const status = document.getElementById('copy-status');
+    const select = document.getElementById('select-copy');
+    button.setAttribute('aria-disabled', 'true');
+    select.hidden = true;
+    status.textContent = 'コピーしています…';
+    try {
+        await navigator.clipboard.writeText(text);
+        if (button.isConnected) status.textContent = 'コピーしました。貼り付けて受信者に渡してください。';
+    } catch {
+        if (!button.isConnected) return;
+        status.textContent = 'コピーできませんでした。「暗号文を選択」を押し、端末のコピー操作を使ってください。';
+        select.hidden = false;
+    } finally {
+        button.removeAttribute('aria-disabled');
+        if (button.isConnected && button.closest('.tab-pane').classList.contains('active')) {
+            status.scrollIntoView({ block: 'nearest' });
+        }
+    }
 }
-
-// アニメーション用CSS（動的に追加）
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideInRight {
-        from {
-            opacity: 0;
-            transform: translateX(100px);
-        }
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-
-    @keyframes slideOutRight {
-        from {
-            opacity: 1;
-            transform: translateX(0);
-        }
-        to {
-            opacity: 0;
-            transform: translateX(100px);
-        }
-    }
-
-    .step-explanation {
-        background: linear-gradient(135deg, #f8fafc, #e2e8f0);
-        padding: 1.5rem;
-        border-radius: 12px;
-        margin: 1rem 0;
-    }
-
-    .calc-step {
-        padding: 1rem;
-        background: white;
-        border-radius: 8px;
-        margin: 0.75rem 0;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    }
-
-    .calc-step i {
-        color: var(--primary-color);
-        font-size: 1.25rem;
-    }
-
-    .calc-step .highlight {
-        color: var(--primary-color);
-        font-weight: 700;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 1.1rem;
-    }
-`;
-document.head.appendChild(style);
 
 // サンプルデータ読み込み
 function loadSampleKey() {
@@ -478,48 +410,9 @@ function loadSampleDecrypt() {
     showToast('サンプルデータを読み込みました', 'success');
 }
 
-// トースト通知
-function showToast(message, type = 'success') {
-    const toast = document.createElement('div');
-    toast.className = 'toast-notification';
-
-    const iconMap = {
-        'success': 'fa-check-circle',
-        'error': 'fa-exclamation-circle',
-        'info': 'fa-info-circle',
-        'warning': 'fa-exclamation-triangle'
-    };
-
-    const colorMap = {
-        'success': 'var(--success-color)',
-        'error': 'var(--danger-color)',
-        'info': 'var(--info-color)',
-        'warning': 'var(--warning-color)'
-    };
-
-    toast.innerHTML = `<i class="fas ${iconMap[type]}"></i> ${message}`;
-    toast.style.cssText = `
-        position: fixed;
-        bottom: 2rem;
-        right: 2rem;
-        background: ${colorMap[type]};
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: var(--radius);
-        box-shadow: var(--shadow-lg);
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-weight: 600;
-        z-index: 9999;
-        animation: slideInRight 0.3s ease-out;
-    `;
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-        toast.style.animation = 'slideOutRight 0.3s ease-out';
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
+// サンプルの案内は操作したボタンの横で読み上げる。
+function showToast(message) {
+    document.querySelector('.tab-pane.active .sample-status').textContent = message;
 }
 
 // キーボードショートカットの設定
@@ -537,19 +430,15 @@ function setupKeyboardShortcuts() {
             e.preventDefault();
             const tabIndex = parseInt(e.key) - 1;
             const tabs = ['home-tab', 'keygen-tab', 'encrypt-tab', 'decrypt-tab'];
-            document.getElementById(tabs[tabIndex]).click();
-            showToast(`${['ホーム', '鍵生成', '暗号化', '復号'][tabIndex]}タブに切り替えました`, 'info');
+            const tab = document.getElementById(tabs[tabIndex]);
+            tab.click();
+            tab.focus();
         }
 
         // Ctrl/Cmd + Enter で実行ボタン
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
-            const activeTab = document.querySelector('.tab-pane.active');
-            if (activeTab.id === 'encrypt') {
-                encrypt();
-            } else if (activeTab.id === 'decrypt') {
-                decrypt();
-            }
+            document.querySelector('.tab-pane.active [data-run]')?.click();
         }
     });
 }
@@ -678,10 +567,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 暗号化タブ
     document.getElementById('plaintext').addEventListener('input', processPlaintext);
-    document.getElementById('encrypt-btn').addEventListener('click', encrypt);
+    bindPracticeAction('encrypt', encrypt);
 
     // 復号タブ
-    document.getElementById('decrypt-btn').addEventListener('click', decrypt);
+    bindPracticeAction('decrypt', decrypt);
 
     // 初期状態で鍵生成を更新
     updateKeyGen();
@@ -699,25 +588,9 @@ document.addEventListener('DOMContentLoaded', () => {
 function themeLabel(theme) {
     const button = document.getElementById('theme-toggle');
     button.querySelector('span').textContent = theme === 'dark' ? 'ライト表示' : 'ダーク表示';
-    button.setAttribute('aria-label', button.textContent.trim() + 'に切り替える');
 }
 document.getElementById('start').addEventListener('click', () => {
     const tab = document.getElementById('keygen-tab');
     tab.click();
     tab.focus();
 });
-for (const [panel, field] of [['encrypt','plaintext'], ['decrypt','ciphertext']]) {
-    const container = document.getElementById(panel);
-    const result = document.getElementById(panel+'ed-result');
-    container.addEventListener('input', () => result.replaceChildren());
-    container.querySelectorAll('button[onclick]').forEach(button => {
-        button.addEventListener('click', () => result.replaceChildren());
-    });
-    document.getElementById('clear-'+panel).addEventListener('click', () => {
-        const input = document.getElementById(field);
-        input.value = '';
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        if (field === 'plaintext') document.getElementById('plaintext-result').replaceChildren();
-        input.focus();
-    });
-}

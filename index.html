@@ -20,7 +20,7 @@
                     </div>
                 </div>
                 <button id="terms-open" type="button" aria-haspopup="dialog" aria-controls="terms">用語</button>
-                <button id="theme-toggle" class="theme-toggle" aria-label="テーマ切り替え" title="ダークモード切り替え">
+                <button id="theme-toggle" class="theme-toggle" type="button">
                     <i hidden></i><span>ダーク表示</span>
                 </button>
                 <a class="dit" href="https://dit-lab.jp/"><img src="dit-lab.png" alt="Dit-Lab"></a>
@@ -42,6 +42,15 @@
         </dl>
     </dialog>
 
+    <dialog id="swap" aria-labelledby="swap-title" aria-describedby="swap-description">
+        <h2 id="swap-title">役割を交代しますか？</h2>
+        <p id="swap-description">この端末の平文・暗号文とその結果を消します。数値欄は残るので、次の実習で使う値を確認してください。</p>
+        <div class="actions">
+            <button type="button" id="swap-cancel" class="btn-modern btn-secondary" autofocus>戻る</button>
+            <button type="button" id="swap-confirm" class="btn-modern btn-primary">消して交代する</button>
+        </div>
+    </dialog>
+
     <main class="container main-container">
         <nav class="modern-tabs" aria-label="実習の画面">
             <ul class="nav nav-pills" id="mainTabs" role="tablist" aria-label="役割ごとの操作">
@@ -52,21 +61,21 @@
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="keygen-tab" role="tab" aria-controls="keygen" data-bs-toggle="tab" data-bs-target="#keygen" type="button">
+                    <button class="nav-link" id="keygen-tab" role="tab" aria-controls="keygen" aria-describedby="keygen-guide" data-bs-toggle="tab" data-bs-target="#keygen" type="button">
                         <i class="fas fa-key"></i>
-                        <small>受信者</small><span>鍵生成</span>
+                        <small>1　受信者</small><span>鍵生成</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="encrypt-tab" role="tab" aria-controls="encrypt" data-bs-toggle="tab" data-bs-target="#encrypt" type="button">
+                    <button class="nav-link" id="encrypt-tab" role="tab" aria-controls="encrypt" aria-describedby="encrypt-guide" data-bs-toggle="tab" data-bs-target="#encrypt" type="button">
                         <i class="fas fa-shield-alt"></i>
-                        <small>送信者</small><span>暗号化</span>
+                        <small>2　送信者</small><span>暗号化</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="decrypt-tab" role="tab" aria-controls="decrypt" data-bs-toggle="tab" data-bs-target="#decrypt" type="button">
+                    <button class="nav-link" id="decrypt-tab" role="tab" aria-controls="decrypt" aria-describedby="decrypt-guide" data-bs-toggle="tab" data-bs-target="#decrypt" type="button">
                         <i class="fas fa-unlock-alt"></i>
-                        <small>受信者</small><span>復号</span>
+                        <small>3　受信者</small><span>復号</span>
                     </button>
                 </li>
             </ul>
@@ -76,51 +85,41 @@
             <!-- トップページ -->
             <div class="tab-pane show active" id="home" role="tabpanel" aria-labelledby="home-tab">
                 <h2>２人でメッセージを送り合う</h2>
-                <p class="intro">受け取る人と送る人を決めます。画面上の「鍵生成」「暗号化」「復号」の順に進みます。<br>練習用の架空のメッセージを使い、個人情報やパスワードは入力しないでください。</p>
+                <p class="intro">役割を決め、「あした」などの架空の文を使います。個人情報やパスワードは入れません。</p>
                 <div class="role-nav" role="group" aria-label="自分の役割から始める">
                     <button type="button" class="btn-modern btn-primary" id="start">受信者　鍵生成へ →</button>
                     <button type="button" data-go="encrypt">送信者　暗号化へ →</button>
                 </div>
-                <div class="info-card usage-card">
-                    <h3>役割ごとの手順</h3>
-                    <div class="steps-container">
-                        <div class="step-item">
-                            <div class="step-number">1</div>
+                <section class="info-card usage-card" aria-labelledby="steps-title">
+                    <h3 id="steps-title">役割ごとの手順</h3>
+                    <ol class="steps-container" role="list">
+                        <li class="step-item">
+                            <span class="step-number">1</span>
                             <div class="step-content">
-                                <strong>役割を決める</strong>
-                                <p>ペアで「受信者」と「送信者」の役割を決めましょう</p>
+                                <strong>受信者　鍵生成</strong>
+                                <p>公開鍵だけを送信者に伝えます。秘密鍵は手元に残します。</p>
                             </div>
-                        </div>
-                        <div class="step-item">
-                            <div class="step-number">2</div>
+                        </li>
+                        <li class="step-item">
+                            <span class="step-number">2</span>
                             <div class="step-content">
-                                <strong>鍵を生成</strong>
-                                <p>受信者は「鍵生成」で公開鍵と秘密鍵を作成し、公開鍵を送信者に渡します</p>
+                                <strong>送信者　暗号化</strong>
+                                <p>受け取った公開鍵で文を暗号化し、暗号文を受信者に渡します。</p>
                             </div>
-                        </div>
-                        <div class="step-item">
-                            <div class="step-number">3</div>
+                        </li>
+                        <li class="step-item">
+                            <span class="step-number">3</span>
                             <div class="step-content">
-                                <strong>暗号化</strong>
-                                <p>送信者は「暗号化」で平文を公開鍵で暗号化し、受信者に渡します</p>
+                                <strong>受信者　復号</strong>
+                                <p>暗号文を元の文に戻します。送信者と一緒に答え合わせをします。</p>
                             </div>
-                        </div>
-                        <div class="step-item">
-                            <div class="step-number">4</div>
-                            <div class="step-content">
-                                <strong>復号</strong>
-                                <p>受け取る人は「復号」で元のメッセージを読み、送る人と答えを確かめます。</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="info-note">
-                        <i class="fas fa-lightbulb"></i>
-                        <span>文字を数字に置き換えるときは、下のポケベルコード変換表を使います。</span>
-                    </div>
-                </div>
+                        </li>
+                    </ol>
+                    <p class="reflect">相手に渡したものと手元に残したものを比べて、役割を交代しましょう。</p>
+                </section>
 
                 <div class="pocketbell-section">
-                    <h5><i class="fas fa-table"></i> ポケベルコード変換表</h5>
+                    <h3>ポケベルコード変換表</h3>
                     <div class="pocketbell-table-container" role="region" tabindex="0" aria-label="ポケベルコード変換表。横にスクロールできます">
                         <table class="table table-bordered pocketbell-table pocketbell-grid">
                             <thead>
@@ -279,20 +278,21 @@
                     </div>
                 </div>
 
-                <div class="info-card" style="border-left: 4px solid var(--info-color);">
-                    <h5><i class="fas fa-keyboard"></i> キーボードショートカット</h5>
+                <div class="info-card">
+                    <h3>キーボード操作</h3>
+                    <p>タブに移動したら、左右の矢印で選びます。Home でホーム、End で復号に移動します。</p>
                     <div class="shortcuts-grid">
                         <div class="shortcut-item">
                             <kbd>Ctrl</kbd> + <kbd>D</kbd>
                             <span>ダークモード切り替え</span>
                         </div>
                         <div class="shortcut-item">
-                            <kbd>Alt</kbd> + <kbd>1~4</kbd>
-                            <span>タブ切り替え</span>
+                            <kbd>Alt</kbd> + <kbd>1〜4</kbd>
+                            <span>左から順にタブを選択</span>
                         </div>
                         <div class="shortcut-item">
                             <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
-                            <span>暗号化/復号実行</span>
+                            <span>暗号化・復号を実行</span>
                         </div>
                     </div>
                 </div>
@@ -304,15 +304,10 @@
             </div>
 
             <!-- 鍵生成 -->
-            <div class="tab-pane" id="keygen" role="tabpanel" aria-labelledby="keygen-tab">
+            <div class="tab-pane" id="keygen" data-intro role="tabpanel" aria-labelledby="keygen-tab">
                 <div class="page-header">
-                    <div class="page-icon">
-                        <i class="fas fa-key"></i>
-                    </div>
-                    <div>
-                        <h2>鍵生成</h2>
-                        <p>公開鍵と秘密鍵のペアを生成します</p>
-                    </div>
+                    <h2><span class="turn">手順 1 / 3　受信者</span>鍵生成</h2>
+                    <p id="keygen-guide">「サンプルを使う」で試せます。自分で選ぶ場合は、上から順に進みます。</p>
                 </div>
 
                 <div class="content-card">
@@ -321,14 +316,14 @@
                         <span>素数の選択</span>
                     </div>
                     <div class="mb-3">
-                        <button class="btn-modern btn-secondary" onclick="loadSampleKey()">
-                            <i class="fas fa-flask"></i> サンプルデータ読み込み
+                        <button class="btn-modern btn-secondary" data-sample onclick="loadSampleKey()">
+                            <i class="fas fa-flask"></i> サンプルを使う
                         </button>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label" for="prime-p"><i class="fas fa-1"></i> 素数 p を選択</label>
-                            <select id="prime-p" class="form-select modern-select" aria-label="素数pを選択" aria-describedby="prime-p-help">
+                            <select id="prime-p" class="form-select modern-select" aria-label="素数pを選択" aria-describedby="keygen-guide">
                             <option value="2">2</option>
                             <option value="3">3</option>
                             <option value="5">5</option>
@@ -358,7 +353,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="prime-q"><i class="fas fa-2"></i> 素数 q を選択</label>
-                            <select id="prime-q" class="form-select modern-select" aria-label="素数qを選択" aria-describedby="prime-q-help">
+                            <select id="prime-q" class="form-select modern-select" aria-label="素数qを選択" aria-describedby="keygen-guide">
                             <option value="2">2</option>
                             <option value="3">3</option>
                             <option value="5">5</option>
@@ -390,6 +385,11 @@
                 </div>
 
                 <div id="keygen-result"></div>
+                <section class="handoff" hidden>
+                    <h3>次は送信者の番です</h3>
+                    <p>公開鍵の n と e だけを伝え、秘密鍵は手元に残します。送信者が手順２で暗号文を作るのを待ちます。</p>
+                    <button type="button" id="received" class="btn-modern btn-primary">暗号文を受け取ったら復号へ →</button>
+                </section>
 
                 <footer class="page-footer">
                     <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
@@ -400,13 +400,8 @@
             <!-- 暗号化 -->
             <div class="tab-pane" id="encrypt" role="tabpanel" aria-labelledby="encrypt-tab">
                 <div class="page-header">
-                    <div class="page-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div>
-                        <h2>暗号化</h2>
-                        <p>公開鍵を使ってメッセージを暗号化します</p>
-                    </div>
+                    <h2><span class="turn">手順 2 / 3　送信者</span>暗号化</h2>
+                    <p id="encrypt-guide">架空の文を入力します。受信者から公開鍵を聞いたら、下の n と e をその値に書き替えます。</p>
                 </div>
 
                 <div class="pocketbell-reference">
@@ -582,14 +577,14 @@
                         <span>平文の入力</span>
                     </div>
                     <div class="mb-3">
-                        <button class="btn-modern btn-secondary" onclick="loadSamplePlaintext()">
-                            <i class="fas fa-flask"></i> サンプルデータ読み込み
+                        <button class="btn-modern btn-secondary" data-sample onclick="loadSamplePlaintext()">
+                            <i class="fas fa-flask"></i> 文と数値をサンプルに替える
                         </button>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="plaintext">暗号化したい文字列</label>
-                        <input type="text" id="plaintext" class="form-control modern-input" placeholder="例: ねむい" aria-label="暗号化する平文を入力" aria-describedby="plaintext-help">
-                        <small id="plaintext-help" class="form-text"><i class="fas fa-info-circle"></i> 全角ひらがな、全角英数字・記号で入力してください</small>
+                        <label class="form-label" for="plaintext">送る文（平文）</label>
+                        <input type="text" id="plaintext" class="form-control modern-input" autocomplete="off" placeholder="例　あした" required aria-describedby="plaintext-help" data-empty="「あした」などの架空の文を入れてください。">
+                        <small id="plaintext-help" class="form-text"><i class="fas fa-info-circle"></i> 表にあるひらがなや全角英数字を使います。個人情報は入れません。</small>
                     </div>
                     <div id="plaintext-result"></div>
                 </div>
@@ -602,20 +597,29 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label" for="encrypt-n">公開鍵 n</label>
-                            <input type="number" id="encrypt-n" class="form-control modern-input" min="1" value="1" aria-label="公開鍵nを入力">
+                            <input type="number" id="encrypt-n" class="form-control modern-input" min="1" value="1" required data-empty="受信者から聞いた n を入力してください。">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="encrypt-e">公開鍵 e</label>
-                            <input type="number" id="encrypt-e" class="form-control modern-input" min="1" value="1" aria-label="公開鍵eを入力">
+                            <input type="number" id="encrypt-e" class="form-control modern-input" min="1" value="1" required data-empty="受信者から聞いた e を入力してください。">
                         </div>
                     </div>
-                    <button id="encrypt-btn" class="btn-modern btn-primary mt-3" aria-label="暗号化を実行">
-                        <i class="fas fa-lock"></i> 暗号化実行
-                    </button>
+                    <div class="practice-actions">
+                        <button id="encrypt-btn" data-run class="btn-modern btn-primary">
+                            <i class="fas fa-lock"></i> 暗号化する
+                        </button>
+                        <button type="button" id="clear-encrypt" class="clear">平文と結果を消す</button>
+                    </div>
                 </div>
 
-                <button type="button" id="clear-encrypt" class="clear">メッセージと結果を消す</button>
-                <div role="status" id="encrypted-result"></div>
+                <div id="encrypted-result"></div>
+                <div id="copy-status" role="status" aria-atomic="true"></div>
+                <button type="button" id="select-copy" class="clear" hidden>暗号文を選択</button>
+                <section class="handoff" hidden>
+                    <h3>次は受信者の番です</h3>
+                    <p>暗号文だけを渡します。受信者が手順３で読んだ文と、送った文を比べましょう。</p>
+                    <button type="button" class="btn-modern btn-secondary" data-swap="keygen" aria-haspopup="dialog">答え合わせ後、受信者に交代</button>
+                </section>
 
                 <footer class="page-footer">
                     <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
@@ -626,13 +630,8 @@
             <!-- 復号 -->
             <div class="tab-pane" id="decrypt" role="tabpanel" aria-labelledby="decrypt-tab">
                 <div class="page-header">
-                    <div class="page-icon">
-                        <i class="fas fa-unlock-alt"></i>
-                    </div>
-                    <div>
-                        <h2>復号</h2>
-                        <p>秘密鍵を使って暗号文を元のメッセージに戻します</p>
-                    </div>
+                    <h2><span class="turn">手順 3 / 3　受信者</span>復号</h2>
+                    <p id="decrypt-guide">手順１で自分の n と d を確認し、下の欄に入力します。次に送信者から届いた暗号文を入れます。</p>
                 </div>
 
                 <div class="content-card">
@@ -641,18 +640,18 @@
                         <span>鍵の入力</span>
                     </div>
                     <div class="mb-3">
-                        <button class="btn-modern btn-secondary" onclick="loadSampleDecrypt()">
-                            <i class="fas fa-flask"></i> サンプルデータ読み込み
+                        <button class="btn-modern btn-secondary" data-sample onclick="loadSampleDecrypt()">
+                            <i class="fas fa-flask"></i> 数値と暗号文をサンプルに替える
                         </button>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label" for="decrypt-n">公開鍵 n</label>
-                            <input type="number" id="decrypt-n" class="form-control modern-input" min="1" value="1" aria-label="公開鍵nを入力">
+                            <input type="number" id="decrypt-n" class="form-control modern-input" min="1" value="1" required data-empty="手順１の画面で n を確認し、入力してください。">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="decrypt-d">秘密鍵 d</label>
-                            <input type="number" id="decrypt-d" class="form-control modern-input" min="1" value="1" aria-label="秘密鍵dを入力">
+                            <input type="number" id="decrypt-d" class="form-control modern-input" min="1" value="1" required data-empty="手順１の画面で d を確認し、入力してください。">
                         </div>
                     </div>
                 </div>
@@ -663,17 +662,25 @@
                         <span>暗号文の入力</span>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="ciphertext">暗号化された数値（スペース区切り）</label>
-                        <textarea id="ciphertext" class="form-control modern-input" rows="4" placeholder="例: 123 456 789" aria-label="暗号文を入力" aria-describedby="ciphertext-help"></textarea>
-                        <small id="ciphertext-help" class="form-text"><i class="fas fa-info-circle"></i> スペース区切りで数値を入力してください</small>
+                        <label class="form-label" for="ciphertext">受け取った暗号文</label>
+                        <textarea id="ciphertext" class="form-control modern-input" autocomplete="off" rows="4" placeholder="例: 123 456 789" required aria-describedby="ciphertext-help" data-empty="送信者から受け取った暗号文を貼り付けてください。"></textarea>
+                        <small id="ciphertext-help" class="form-text"><i class="fas fa-info-circle"></i> 数字の間のスペースを残します。手入力もできます。</small>
                     </div>
-                    <button id="decrypt-btn" class="btn-modern btn-primary" aria-label="復号を実行">
-                        <i class="fas fa-unlock"></i> 復号実行
-                    </button>
+                    <div class="practice-actions">
+                        <button id="decrypt-btn" data-run class="btn-modern btn-primary">
+                            <i class="fas fa-unlock"></i> 復号する
+                        </button>
+                        <button type="button" id="clear-decrypt" class="clear">暗号文と結果を消す</button>
+                    </div>
                 </div>
 
-                <button type="button" id="clear-decrypt" class="clear">メッセージと結果を消す</button>
-                <div role="status" id="decrypted-result"></div>
+                <div id="decrypted-result"></div>
+                <section class="handoff" hidden>
+                    <h3>２人で答え合わせ</h3>
+                    <p>送信者の文と同じですか。違ったら、受け取った数字や入力欄を見直しましょう。</p>
+                    <p>相手に渡したものと、手元に残したものは何でしたか。</p>
+                    <button type="button" class="btn-modern btn-secondary" data-swap="encrypt" aria-haspopup="dialog">送信者に交代</button>
+                </section>
 
                 <footer class="page-footer">
                     <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
