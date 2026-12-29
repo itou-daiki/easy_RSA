@@ -1053,7 +1053,9 @@ p {
 
 /* Dit-Lab classroom */
 :root{--primary-color:#0f5fa8;--primary-dark:#08467e;--background:#fff;--border-color:#dbe4ef;--text-primary:#17202c;--text-secondary:#485c71;--text-muted:#485c71;--radius:4px;--radius-lg:4px;--radius-xl:4px;--shadow-sm:none;--shadow:none;--shadow-md:none;--shadow-lg:none}
-[data-theme=dark]{--primary-color:#92ccff;--text-muted:#bfcdde;--border-color:#455972}
+[data-theme=dark]{--primary-color:#92ccff;--background:#0f172a;--text-primary:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#bfcdde;--border-color:#455972;color-scheme:dark}
+[data-theme=dark] :focus-visible{outline-color:#ffb768}
+[data-theme=dark] .page-footer a{color:var(--primary-color)}
 body,.header-gradient,.modern-tabs,.content-card,.info-card,.page-header,.page-footer,.pocketbell-section,.result-card,.reference-content{background:var(--background);box-shadow:none!important;color:var(--text-primary)}
 body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-wrap:anywhere}
 .container{max-width:1168px}
@@ -1099,3 +1101,75 @@ body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow
 .tab-content,.tab-pane.fade,.tab-pane.show{transition:none!important;animation:none!important}
 .tab-pane.show.active{opacity:1!important}
 .theme-toggle:hover{background:var(--background);color:var(--primary-color);border-color:currentColor}
+
+/* Pair work: keep the learner's role visible while moving between screens. */
+#terms-open,#terms-close,.role-nav [data-go] {
+    border:1px solid var(--primary-color);
+    border-radius:4px;
+    background:var(--card-bg);
+    color:var(--primary-color);
+    font-weight:700;
+    min-height:42px;
+    padding:7px 12px;
+}
+#terms-open { margin-left:auto; white-space:nowrap; font-size:14px; }
+.theme-toggle { margin-left:0; min-height:42px; white-space:nowrap; }
+.modern-tabs .nav-item { min-width:0; }
+.modern-tabs .nav .nav-link small { display:block; font-size:13px; line-height:1.6; }
+.modern-tabs .nav .nav-link span { font-weight:700; }
+.modern-tabs .nav .nav-link.active, .modern-tabs .nav .nav-link:hover,
+#terms-open:hover, #terms-close:hover, .role-nav [data-go]:hover {
+    background:color-mix(in srgb, var(--primary-color) 9%, var(--background));
+}
+.modern-tabs .nav .nav-link:focus-visible { outline:3px solid var(--primary-color); outline-offset:-4px; }
+.role-nav { display:flex; flex-wrap:wrap; gap:12px; }
+.role-nav button { min-height:48px; font-size:16px; font-weight:700; justify-content:center; }
+.modern-tabs .nav .nav-link,.theme-toggle,.info-card,.content-card,.step-item,.btn-reference,.btn-modern { transition:none; }
+.step-content p { font-size:1rem; }
+.step-content strong { font-size:1.08rem; }
+.role-nav [data-go] { padding-inline:20px; }
+#terms {
+    width:min(92vw,36rem);
+    max-height:86dvh;
+    margin:auto;
+    padding:0 1.25rem;
+    color:var(--text-primary);
+    background:var(--card-bg);
+    border:1px solid var(--border-dark);
+    border-radius:8px;
+}
+#terms::backdrop { background:rgb(8 22 43 / .6); }
+.terms-heading {
+    position:sticky; top:0;
+    display:flex; align-items:center; justify-content:space-between;
+    padding-block:1rem;
+    background:var(--card-bg);
+    border-bottom:2px solid var(--primary-color);
+}
+.terms-heading h2 { margin:0; font-size:22px; color:var(--text-primary); }
+#terms dt { margin-top:.8rem; color:var(--primary-color); font-size:17px; }
+#terms dd { margin-top:.2rem; padding-bottom:.8rem; line-height:1.7; border-bottom:1px solid var(--border-color); }
+#terms dd:last-child { border-bottom:0; }
+.pocketbell-table-container { max-height:65dvh; overflow:auto; }
+.pocketbell-grid { overflow:visible; margin-top:0; }
+.pocketbell-grid th { position:sticky; z-index:1; }
+.pocketbell-grid thead th { top:0; }
+.pocketbell-grid th:first-child { left:0; box-shadow:2px 0 var(--border-color); }
+.pocketbell-grid thead th:first-child { z-index:2; }
+@media(max-width:650px) {
+    .role-nav { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .role-nav #start,.role-nav [data-go] { padding:8px 4px; font-size:14px; }
+    .pocketbell-grid { min-width:540px; }
+    .pocketbell-table-container::before {
+        content:"左右にスクロールして、続きの列を確認できます。";
+        display:block; position:sticky; left:0; margin-bottom:.5rem;
+        font-size:13px; color:var(--text-secondary);
+    }
+    .pocketbell-grid :is(td,th.grid-header) { padding:.5rem; }
+    .pocketbell-grid thead th:first-child { max-width:5.5rem; font-size:12px; }
+}
+@media(max-width:365px) {
+    .header-title { font-size:21px; }
+    .theme-toggle,#terms-open { font-size:13px; padding:5px; }
+    .role-nav { grid-template-columns:1fr; }
+}

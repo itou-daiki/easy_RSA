@@ -19,6 +19,7 @@
                         <p class="header-subtitle">公開鍵暗号の実習</p>
                     </div>
                 </div>
+                <button id="terms-open" type="button" aria-haspopup="dialog" aria-controls="terms">用語</button>
                 <button id="theme-toggle" class="theme-toggle" aria-label="テーマ切り替え" title="ダークモード切り替え">
                     <i hidden></i><span>ダーク表示</span>
                 </button>
@@ -27,31 +28,45 @@
         </div>
     </header>
 
-    <div class="container main-container">
-        <nav class="modern-tabs">
-            <ul class="nav nav-pills" id="mainTabs" role="tablist">
+    <dialog id="terms" aria-labelledby="terms-title">
+        <div class="terms-heading">
+            <h2 id="terms-title">実習の用語</h2>
+            <button type="button" id="terms-close" autofocus>閉じる</button>
+        </div>
+        <dl>
+            <dt>受信者</dt><dd>メッセージを受け取る人。最初と最後の操作を担当します。</dd>
+            <dt>送信者</dt><dd>相手に伝えたい文を考え、暗号文にして渡す人です。</dd>
+            <dt>平文（ひらぶん）</dt><dd>暗号化する前の、元のメッセージです。</dd>
+            <dt>暗号文</dt><dd>暗号化したメッセージです。この実習では数字の並びで表示されます。</dd>
+            <dt>復号</dt><dd>暗号文を元のメッセージに戻すことです。</dd>
+        </dl>
+    </dialog>
+
+    <main class="container main-container">
+        <nav class="modern-tabs" aria-label="実習の画面">
+            <ul class="nav nav-pills" id="mainTabs" role="tablist" aria-label="役割ごとの操作">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button">
+                    <button class="nav-link active" id="home-tab" role="tab" aria-controls="home" data-bs-toggle="tab" data-bs-target="#home" type="button">
                         <i class="fas fa-home"></i>
-                        <span>ホーム</span>
+                        <small>手順</small><span>ホーム</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="keygen-tab" data-bs-toggle="tab" data-bs-target="#keygen" type="button">
+                    <button class="nav-link" id="keygen-tab" role="tab" aria-controls="keygen" data-bs-toggle="tab" data-bs-target="#keygen" type="button">
                         <i class="fas fa-key"></i>
-                        <span>鍵生成</span>
+                        <small>受信者</small><span>鍵生成</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="encrypt-tab" data-bs-toggle="tab" data-bs-target="#encrypt" type="button">
+                    <button class="nav-link" id="encrypt-tab" role="tab" aria-controls="encrypt" data-bs-toggle="tab" data-bs-target="#encrypt" type="button">
                         <i class="fas fa-shield-alt"></i>
-                        <span>暗号化</span>
+                        <small>送信者</small><span>暗号化</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="decrypt-tab" data-bs-toggle="tab" data-bs-target="#decrypt" type="button">
+                    <button class="nav-link" id="decrypt-tab" role="tab" aria-controls="decrypt" data-bs-toggle="tab" data-bs-target="#decrypt" type="button">
                         <i class="fas fa-unlock-alt"></i>
-                        <span>復号</span>
+                        <small>受信者</small><span>復号</span>
                     </button>
                 </li>
             </ul>
@@ -59,10 +74,13 @@
 
         <div class="tab-content" id="mainTabContent">
             <!-- トップページ -->
-            <div class="tab-pane show active" id="home" role="tabpanel">
+            <div class="tab-pane show active" id="home" role="tabpanel" aria-labelledby="home-tab">
                 <h2>２人でメッセージを送り合う</h2>
                 <p class="intro">受け取る人と送る人を決めます。画面上の「鍵生成」「暗号化」「復号」の順に進みます。<br>練習用の架空のメッセージを使い、個人情報やパスワードは入力しないでください。</p>
-                <button class="btn-modern btn-primary" id="start">鍵生成を開く →</button>
+                <div class="role-nav" role="group" aria-label="自分の役割から始める">
+                    <button type="button" class="btn-modern btn-primary" id="start">受信者　鍵生成へ →</button>
+                    <button type="button" data-go="encrypt">送信者　暗号化へ →</button>
+                </div>
                 <div class="info-card usage-card">
                     <h3>役割ごとの手順</h3>
                     <div class="steps-container">
@@ -103,7 +121,7 @@
 
                 <div class="pocketbell-section">
                     <h5><i class="fas fa-table"></i> ポケベルコード変換表</h5>
-                    <div class="pocketbell-table-container">
+                    <div class="pocketbell-table-container" role="region" tabindex="0" aria-label="ポケベルコード変換表。横にスクロールできます">
                         <table class="table table-bordered pocketbell-table pocketbell-grid">
                             <thead>
                                 <tr>
@@ -286,7 +304,7 @@
             </div>
 
             <!-- 鍵生成 -->
-            <div class="tab-pane" id="keygen" role="tabpanel">
+            <div class="tab-pane" id="keygen" role="tabpanel" aria-labelledby="keygen-tab">
                 <div class="page-header">
                     <div class="page-icon">
                         <i class="fas fa-key"></i>
@@ -380,7 +398,7 @@
             </div>
 
             <!-- 暗号化 -->
-            <div class="tab-pane" id="encrypt" role="tabpanel">
+            <div class="tab-pane" id="encrypt" role="tabpanel" aria-labelledby="encrypt-tab">
                 <div class="page-header">
                     <div class="page-icon">
                         <i class="fas fa-shield-alt"></i>
@@ -392,13 +410,13 @@
                 </div>
 
                 <div class="pocketbell-reference">
-                    <button class="btn-reference" type="button" data-bs-toggle="collapse" data-bs-target="#pocketbellCollapse">
+                    <button class="btn-reference" type="button" data-bs-toggle="collapse" data-bs-target="#pocketbellCollapse" aria-controls="pocketbellCollapse" aria-expanded="false">
                         <i class="fas fa-table"></i> ポケベルコード表を開閉
                     </button>
                     <div class="collapse" id="pocketbellCollapse">
                         <div class="reference-content">
                             <h5><i class="fas fa-table"></i> ポケベルコード変換表</h5>
-                            <div class="pocketbell-table-container">
+                            <div class="pocketbell-table-container" role="region" tabindex="0" aria-label="ポケベルコード変換表。横にスクロールできます">
                                 <table class="table table-bordered pocketbell-table pocketbell-grid">
                                     <thead>
                                         <tr>
@@ -606,7 +624,7 @@
             </div>
 
             <!-- 復号 -->
-            <div class="tab-pane" id="decrypt" role="tabpanel">
+            <div class="tab-pane" id="decrypt" role="tabpanel" aria-labelledby="decrypt-tab">
                 <div class="page-header">
                     <div class="page-icon">
                         <i class="fas fa-unlock-alt"></i>
@@ -663,9 +681,10 @@
                 </footer>
             </div>
         </div>
-    </div>
+    </main>
 
     <script src="vendor/bootstrap.bundle.min.js"></script>
+    <script src="navigation.js"></script>
     <script src="pocketbell.js"></script>
     <script src="app.js"></script>
 </body>

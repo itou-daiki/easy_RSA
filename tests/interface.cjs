@@ -13,12 +13,43 @@ const {chromium}=require('playwright');
   await p.setViewportSize({width,height:820});await p.goto(base);
   await p.locator('#theme-toggle').click();
   assert.equal(await p.getAttribute('html','data-theme'),'dark');
+  assert.equal(await p.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(15, 23, 42)');
+  await p.click('#terms-open');
+  assert.equal(await p.locator('#terms dd').first().evaluate(el=>getComputedStyle(el).color),'rgb(241, 245, 249)');
+  await p.keyboard.press('Escape');
   await p.locator('#theme-toggle').click();
   for(const tab of ['home','keygen','encrypt','decrypt']){
    await p.click('#'+tab+'-tab');await p.waitForSelector('#'+tab+'.active');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
    if(process.env.CAPTURE_DIR)await p.screenshot({path:process.env.CAPTURE_DIR+'/rsa-'+width+'-'+tab+'.png'});
   }
+  await p.click('#home-tab');
+  await p.locator('#start').press('Enter');
+  await p.keyboard.press('ArrowRight');
+  await p.locator('.btn-reference').press('Enter');
+  await p.locator('#pocketbellCollapse.show').waitFor();
+  if(width<650){
+   const grid=p.locator('#pocketbellCollapse .pocketbell-table-container');
+   await grid.press('ArrowRight');
+   assert.ok(await grid.evaluate(el=>el.scrollLeft>0));
+   await grid.press('ArrowLeft');
+   assert.equal(await grid.evaluate(el=>el.scrollLeft),0);
+  }
+  await p.keyboard.press('Alt+4');
+  await p.locator('#decrypt-tab:focus').waitFor();
+  await p.keyboard.press('Home');
+  await p.locator('#home-tab:focus').waitFor();
+  await p.keyboard.press('End');
+  await p.locator('#decrypt-tab:focus').waitFor();
+  await p.locator('#terms-open').press('Enter');
+  await p.locator('#terms[open]').waitFor();
+  await p.keyboard.press('Escape');
+  await p.locator('#terms-open:focus').waitFor();
+  await p.click('#home-tab');
+  await p.locator('[data-go="encrypt"]').press('Enter');
+  await p.locator('#encrypt-tab:focus').waitFor();
+  await p.locator('.btn-reference').click();
+  await p.locator('#pocketbellCollapse').waitFor({state:'hidden'});
   await p.click('#encrypt-tab');await p.fill('#plaintext','あ');
   await p.click('#clear-encrypt');assert.equal(await p.inputValue('#plaintext'),'');
   await p.click('#decrypt-tab');await p.fill('#ciphertext','123');
