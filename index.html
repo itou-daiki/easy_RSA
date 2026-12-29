@@ -81,6 +81,11 @@
             </ul>
         </nav>
 
+        <div id="round-guide" hidden>
+            <span id="round-role"></span>
+            <button id="resume-turn" type="button" hidden></button>
+        </div>
+
         <div class="tab-content" id="mainTabContent">
             <!-- トップページ -->
             <div class="tab-pane show active" id="home" role="tabpanel" aria-labelledby="home-tab">
@@ -614,10 +619,10 @@
 
                 <div id="encrypted-result"></div>
                 <div id="copy-status" role="status" aria-atomic="true"></div>
-                <button type="button" id="select-copy" class="clear" hidden>暗号文を選択</button>
+                <button type="button" id="select-copy" class="clear" aria-describedby="copy-status" hidden>暗号文を選択</button>
                 <section class="handoff" hidden>
-                    <h3>次は受信者の番です</h3>
-                    <p>暗号文だけを渡します。受信者が手順３で読んだ文と、送った文を比べましょう。</p>
+                    <h3>渡したら、受信者の番です</h3>
+                    <p>今回の暗号文だけを渡します。受信者が手順３で読んだ文と、送った文を比べましょう。</p>
                     <button type="button" class="btn-modern btn-secondary" data-swap="keygen" aria-haspopup="dialog">答え合わせ後、受信者に交代</button>
                 </section>
 

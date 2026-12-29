@@ -377,7 +377,7 @@ async function copyToClipboard(text) {
         if (button.isConnected) status.textContent = 'コピーしました。貼り付けて受信者に渡してください。';
     } catch {
         if (!button.isConnected) return;
-        status.textContent = 'コピーできませんでした。「暗号文を選択」を押し、端末のコピー操作を使ってください。';
+        status.textContent = 'コピーできませんでした。前の内容が残っている場合があります。「暗号文を選択」から手動でコピーしてください。';
         select.hidden = false;
     } finally {
         button.removeAttribute('aria-disabled');

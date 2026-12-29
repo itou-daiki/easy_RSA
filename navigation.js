@@ -50,6 +50,9 @@ for (const sample of document.querySelectorAll('[data-sample]')) {
 
 document.querySelectorAll('.pocketbell-table-container').forEach(enableTableNavigation);
 
+// A role change clears both messages without moving focus through both fields.
+const resetMessages = [];
+
 // The same field guidance applies to a click, Enter and the execution shortcut.
 function bindPracticeAction(step, run) {
     const panel = document.getElementById(step);
@@ -80,9 +83,16 @@ function bindPracticeAction(step, run) {
         result.replaceChildren();
         fields.forEach(resetNote);
     });
-    document.getElementById('clear-' + step).addEventListener('click', () => {
+    function clearMessage() {
         message.value = '';
         message.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    resetMessages.push(() => {
+        clearMessage();
+        fields.forEach(resetNote);
+    });
+    document.getElementById('clear-' + step).addEventListener('click', () => {
+        clearMessage();
         notes.get(message).textContent = '文と結果を消しました。数値欄はそのままです。';
         message.focus();
     });
@@ -117,7 +127,8 @@ for (const result of [document.getElementById('keygen-result'), sentResult, docu
             document.getElementById('copy-status').textContent = '';
             selectCopy.hidden = true;
         }
-        const display = result.querySelector('.key-display');
+        // An earlier result may still be on screen when the pair swaps roles.
+        const display = first && result.querySelector('.previous-result') ? null : result.querySelector('.key-display');
         handoff.hidden = !display;
         const error = result.querySelector('.alert-danger, .alert-warning');
         if (first && panel.hasAttribute('data-intro') && error) return;
@@ -155,10 +166,37 @@ selectCopy.addEventListener('click', () => {
     text.scrollIntoView({ block: 'center' });
     const selection = window.getSelection();
     selection.selectAllChildren(text);
-    document.getElementById('copy-status').textContent = '暗号文を選択しました。Ctrl＋C、⌘＋C、または端末のメニューでコピーします。';
+    document.getElementById('copy-status').textContent = '選択中に Ctrl＋C、⌘＋C または端末のメニューでコピーし、貼り付けた数字をこの画面と比べます。';
+});
+
+// A selection can disappear on tab changes. Never assume the clipboard has changed.
+document.getElementById('encrypt-tab').addEventListener('hidden.bs.tab', () => {
+    if (!selectCopy.hidden) {
+        document.getElementById('copy-status').textContent = '必要なら「暗号文を選択」で選び直し、今回の数字をコピーしてください。';
+    }
 });
 
 document.getElementById('received').addEventListener('click', () => document.getElementById('decrypt-tab').click());
+
+// This device remembers its own role and last matching tab for this page visit.
+const roundGuide = document.getElementById('round-guide');
+const resumeTurn = document.getElementById('resume-turn');
+const stepRoles = { keygen: '受信者', encrypt: '送信者', decrypt: '受信者' };
+let round = 1;
+let resumeStep;
+tabs.addEventListener('show.bs.tab', event => {
+    if (!resumeStep) return;
+    const step = event.target.getAttribute('aria-controls');
+    const sameRole = stepRoles[step] === stepRoles[resumeStep];
+    if (sameRole) resumeStep = step;
+    resumeTurn.hidden = sameRole;
+    const stepName = document.querySelector('#' + resumeStep + '-tab span').textContent;
+    resumeTurn.textContent = resumeStep === 'encrypt' && !selectCopy.hidden ? '暗号文に戻る' : stepName + 'に戻る';
+});
+resumeTurn.addEventListener('click', () => {
+    document.getElementById(resumeStep + '-tab').click();
+    if (resumeStep === 'encrypt' && !selectCopy.hidden) selectCopy.focus();
+});
 
 const swap = document.getElementById('swap');
 let swapButton;
@@ -178,7 +216,23 @@ swap.addEventListener('cancel', cancelSwap);
 document.getElementById('swap-cancel').addEventListener('click', cancelSwap);
 document.getElementById('swap-confirm').addEventListener('click', () => {
     swap.close();
-    document.getElementById('clear-encrypt').click();
-    document.getElementById('clear-decrypt').click();
-    document.getElementById(swapButton.dataset.swap + '-tab').click();
+    resetMessages.forEach(reset => reset());
+    const firstStep = document.getElementById('keygen');
+    firstStep.querySelector('.sample-status').textContent = '';
+    if (!firstStep.querySelector('.handoff').hidden) {
+        // Keep the old display intact. The label disappears with its result card.
+        const label = document.createElement('p');
+        label.className = 'previous-result';
+        label.textContent = '交代前の表示は渡しません。';
+        firstStep.querySelector('.key-display')?.before(label);
+    }
+    resumeStep = swapButton.dataset.swap;
+    round += 1;
+    document.getElementById('round-role').textContent = round + '回目の担当　' + stepRoles[resumeStep];
+    roundGuide.hidden = false;
+    for (const tab of tabs.querySelectorAll('[role="tab"]')) {
+        const step = tab.getAttribute('aria-controls');
+        tab.setAttribute('aria-describedby', step === 'home' ? 'round-role' : 'round-role ' + step + '-guide');
+    }
+    document.getElementById(resumeStep + '-tab').click();
 });

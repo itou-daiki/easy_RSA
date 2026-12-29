@@ -14,6 +14,7 @@ async function exercise(page, width) {
     };
     await page.goto(base);
     await shot('home');
+    assert.equal(await page.locator('#round-guide:visible').count(), 0);
     assert.deepEqual(await page.locator('#home .step-content strong').allTextContents(),
         ['受信者　鍵生成', '送信者　暗号化', '受信者　復号']);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('[aria-describedby]')]
@@ -49,13 +50,14 @@ async function exercise(page, width) {
     await page.getByRole('tab', { name: /暗号化/ }).click();
     assert.equal(await page.inputValue('#plaintext'), 'あした');
     // Stand in for the algorithm's output at the existing result panel boundary.
-    const showMessage = () => page.locator('#encrypted-result').evaluate(element => {
+    const showMessage = (text = '123 456 789') => page.locator('#encrypted-result').evaluate((element, text) => {
         element.innerHTML = `<div class="result-card"><div class="key-display">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
             <div><h6>暗号文（コピーして相手に送信）</h6></div><button class="btn-modern btn-secondary"
-              onclick="copyToClipboard('123 456 789')">コピー</button></div>
-            <p>123 456 789</p></div></div>`;
-    });
+              type="button">コピー</button></div><p></p></div></div>`;
+        element.querySelector('p').textContent = text;
+        element.querySelector('button').onclick = () => copyToClipboard(text);
+    }, text);
     const clipboard = mode => page.evaluate(mode => {
         Object.defineProperty(navigator, 'clipboard', {
             configurable: true,
@@ -110,6 +112,7 @@ async function exercise(page, width) {
     await page.keyboard.press('Escape');
     assert.ok(await swap.evaluate(el => el === document.activeElement));
     assert.equal(await page.inputValue('#plaintext'), 'あ');
+    assert.equal(await page.locator('#round-guide:visible').count(), 0);
     await swap.press('Enter');
     await dialog.getByRole('button', { name: /消して交代/ }).press('Enter');
     assert.equal(await focus(), 'keygen-tab');
@@ -143,12 +146,60 @@ async function exercise(page, width) {
     assert.match(await page.locator('#decrypt .handoff').innerText(), /手元に残した/);
     await page.getByRole('button', { name: /送信者に交代/ }).press('Enter');
     await shot('swap');
+    await dialog.getByRole('button', { name: '戻る' }).press('Enter');
+    assert.equal(await page.inputValue('#ciphertext'), '123 456 789');
+    assert.ok(await page.locator('#decrypt [data-swap]').evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Enter');
     await dialog.getByRole('button', { name: /消して交代/ }).press('Enter');
     assert.equal(await focus(), 'encrypt-tab');
     assert.equal(await page.inputValue('#ciphertext'), '');
     assert.equal(await page.locator('#decrypted-result').textContent(), '');
+    await page.click('#keygen-tab');
+    assert.equal(await page.locator('#received').isVisible(), false, '交代前の表示で次の番を案内しない');
+    assert.match(await page.locator('#keygen').innerText(), /交代前の表示/);
+    await shot('previous');
     await page.click('#home-tab');
     await shot('home-dark');
+    assert.match(await page.locator('#round-guide').innerText(), /3回目.*送信者/);
+    await page.locator('#resume-turn').press('Enter');
+    assert.equal(await focus(), 'encrypt-tab');
+    assert.match(await page.locator('#encrypt-tab').getAttribute('aria-describedby'), /round-role/);
+    assert.doesNotMatch(await page.locator('#encrypt').innerText(), /消しました/);
+    await page.fill('#plaintext', 'もり');
+    await showMessage('46 25 90 13');
+    await clipboard('denied');
+    await copy.press('Enter');
+    await page.locator('#select-copy').press('Enter');
+    assert.equal(await page.evaluate(() => window.getSelection().toString()), '46 25 90 13');
+    await page.click('#encrypt .handoff h3');
+    await page.click('#home-tab');
+    await page.locator('#resume-turn').press('Enter');
+    assert.equal(await page.evaluate(() => window.getSelection().toString()), '');
+    assert.doesNotMatch(await status.innerText(), /選択しました/);
+    assert.equal(await focus(), 'select-copy');
+    await shot('retry');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => window.getSelection().toString()), '46 25 90 13');
+    assert.equal(await page.evaluate(() => window.copied), '123 456 789');
+    await clipboard('ok');
+    await copy.press('Enter');
+    assert.equal(await page.evaluate(() => window.copied), '46 25 90 13');
+    await swap.press('Enter');
+    await page.locator('#swap-confirm').press('Enter');
+    assert.equal(await focus(), 'keygen-tab');
+    assert.match(await page.locator('#round-guide').innerText(), /4回目.*受信者/);
+    assert.equal(await page.locator('#received').isVisible(), false);
+    await page.locator('#keygen-result').evaluate(el => {
+        el.innerHTML = '<div class="result-card"><div class="key-display">今回の表示例</div></div>';
+    });
+    assert.doesNotMatch(await page.locator('#keygen').innerText(), /交代前の表示/);
+    assert.equal(await page.locator('#received').isVisible(), true);
+    await page.locator('#received').press('Enter');
+    await page.fill('#ciphertext', '46 25 90 13');
+    await page.click('#home-tab');
+    await page.locator('#resume-turn').press('Enter');
+    assert.equal(await focus(), 'decrypt-tab');
+    assert.equal(await page.inputValue('#ciphertext'), '46 25 90 13');
 }
 
 (async () => {

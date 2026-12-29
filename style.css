@@ -1202,6 +1202,23 @@ body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow
 .handoff { border-left:4px solid var(--primary-color); padding:.25rem 1rem; margin:1.25rem 0; }
 .handoff h3 { font-size:1.2rem; line-height:1.5; color:var(--primary-color); font-weight:700; }
 .handoff p { margin-bottom:.65rem; }
+#round-guide:not([hidden]) {
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap;
+    margin:-.6rem 0 1rem; padding-bottom:.75rem; border-bottom:1px solid var(--border-color);
+    font-weight:700;
+}
+#resume-turn {
+    background:var(--card-bg); color:var(--primary-color); border:1px solid currentColor;
+    padding:.5rem .65rem; border-radius:4px; min-height:44px; font-size:.92rem;
+}
+/* After a swap, Home offers one way back to the current task. All tabs stay available. */
+#round-guide:not([hidden]) + .tab-content .role-nav { display:none; }
+#select-copy:focus { outline:3px solid var(--focus); outline-offset:3px; }
+.previous-result {
+    padding:.75rem; font-weight:700; color:var(--text-primary);
+    background:color-mix(in srgb, var(--focus) 10%, var(--background));
+    border-left:4px solid var(--focus);
+}
 #swap {
     width:min(92vw,30rem); padding:1.25rem; margin:auto;
     background:var(--card-bg); color:var(--text-primary);
