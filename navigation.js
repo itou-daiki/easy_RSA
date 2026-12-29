@@ -35,6 +35,17 @@ function enableTableNavigation(region) {
     });
 }
 
+// WebKit can scroll the page instead of the focused text. Keep selection shortcuts native.
+function scrollResult(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const text = event.currentTarget;
+    const line = parseFloat(getComputedStyle(text).lineHeight);
+    const before = text.scrollTop;
+    text.scrollTop += event.key === 'ArrowDown' ? line : -line;
+    if (text.scrollTop !== before) event.preventDefault();
+}
+
 for (const sample of document.querySelectorAll('[data-sample]')) {
     const panel = sample.closest('.tab-pane');
     const status = document.createElement('span');
@@ -52,6 +63,7 @@ document.querySelectorAll('.pocketbell-table-container').forEach(enableTableNavi
 
 // A role change clears both messages without moving focus through both fields.
 const resetMessages = [];
+let pausedStep;
 
 // The same field guidance applies to a click, Enter and the execution shortcut.
 function bindPracticeAction(step, run) {
@@ -59,6 +71,17 @@ function bindPracticeAction(step, run) {
     const fields = panel.querySelectorAll('[data-empty]');
     const message = panel.querySelector('#plaintext, #ciphertext');
     const result = panel.querySelector('#encrypted-result, #decrypted-result');
+    const undo = document.createElement('button');
+    undo.id = 'undo-' + step;
+    undo.type = 'button';
+    undo.className = 'clear undo';
+    undo.textContent = step === 'encrypt' ? '平文を戻す' : '暗号文を戻す';
+    undo.hidden = true;
+    let discarded = '';
+    function forgetMessage() {
+        discarded = '';
+        undo.hidden = true;
+    }
     const notes = new Map();
     for (const field of fields) {
         const note = document.createElement('div');
@@ -69,6 +92,7 @@ function bindPracticeAction(step, run) {
         field.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), note.id].filter(Boolean).join(' '));
         notes.set(field, note);
     }
+    notes.get(message).after(undo);
 
     function resetNote(field) {
         field.removeAttribute('aria-invalid');
@@ -76,10 +100,17 @@ function bindPracticeAction(step, run) {
     }
     panel.addEventListener('input', event => {
         result.replaceChildren();
+        if (event.target === message) {
+            forgetMessage();
+            if (message.value) pausedStep = step;
+            else if (pausedStep === step) pausedStep = undefined;
+        }
         if (notes.has(event.target)) resetNote(event.target);
         if (!message.value.trim()) panel.querySelector('#plaintext-result')?.replaceChildren();
     });
     panel.querySelector('[data-sample]').addEventListener('click', () => {
+        forgetMessage();
+        pausedStep = step;
         result.replaceChildren();
         fields.forEach(resetNote);
     });
@@ -92,8 +123,19 @@ function bindPracticeAction(step, run) {
         fields.forEach(resetNote);
     });
     document.getElementById('clear-' + step).addEventListener('click', () => {
+        const previous = message.value || discarded;
         clearMessage();
+        discarded = previous;
+        undo.hidden = !discarded;
+        if (discarded) pausedStep = step;
         notes.get(message).textContent = '文と結果を消しました。数値欄はそのままです。';
+        message.focus();
+    });
+    undo.addEventListener('click', () => {
+        if (!discarded || message.value) return;
+        message.value = discarded;
+        message.dispatchEvent(new Event('input', { bubbles: true }));
+        notes.get(message).textContent = '文を戻しました。結果はもう一度確かめてください。';
         message.focus();
     });
     panel.querySelector('[data-run]').addEventListener('click', () => {
@@ -122,7 +164,14 @@ for (const result of [document.getElementById('keygen-result'), sentResult, docu
     notice.setAttribute('role', 'status');
     result.before(notice);
     const first = panel.id === 'keygen';
+    // Keep short messages out of the Tab sequence. A longer one can be scrolled by keyboard.
+    const overflow = new ResizeObserver(entries => {
+        for (const {target} of entries) {
+            target.tabIndex = target.scrollHeight > target.clientHeight ? 0 : -1;
+        }
+    });
     new MutationObserver(() => {
+        overflow.disconnect();
         if (result === sentResult) {
             document.getElementById('copy-status').textContent = '';
             selectCopy.hidden = true;
@@ -135,7 +184,9 @@ for (const result of [document.getElementById('keygen-result'), sentResult, docu
         notice.textContent = display
             ? '結果を表示しました。' + handoff.querySelector('h3').textContent
             : error?.textContent || '';
-        if (first || !display) return;
+        if (!display) return;
+        pausedStep = panel.id;
+        if (first) return;
 
         // A wide result should scroll independently of the message and next action.
         const table = result.querySelector('table');
@@ -152,6 +203,13 @@ for (const result of [document.getElementById('keygen-result'), sentResult, docu
         display.tabIndex = -1;
         display.setAttribute('role', 'group');
         display.setAttribute('aria-label', panel.id === 'encrypt' ? '受信者に渡す暗号文' : '復号されたメッセージ');
+        display.querySelector('h6')?.setAttribute('aria-level', '3');
+        const content = display.querySelector(panel.id === 'encrypt' ? 'p' : 'h3');
+        if (content) {
+            content.tabIndex = -1;
+            content.addEventListener('keydown', scrollResult);
+            overflow.observe(content);
+        }
         const target = display.querySelector('button') || display;
         target.focus({ preventScroll: true });
         display.scrollIntoView({ block: 'center' });
@@ -161,7 +219,7 @@ for (const result of [document.getElementById('keygen-result'), sentResult, docu
 selectCopy.addEventListener('click', () => {
     const text = sentResult.querySelector('.key-display p');
     if (!text) return;
-    text.tabIndex = -1;
+    text.scrollTop = 0;
     text.focus();
     text.scrollIntoView({ block: 'center' });
     const selection = window.getSelection();
@@ -185,17 +243,35 @@ const stepRoles = { keygen: '受信者', encrypt: '送信者', decrypt: '受信�
 let round = 1;
 let resumeStep;
 tabs.addEventListener('show.bs.tab', event => {
-    if (!resumeStep) return;
     const step = event.target.getAttribute('aria-controls');
-    const sameRole = stepRoles[step] === stepRoles[resumeStep];
-    if (sameRole) resumeStep = step;
-    resumeTurn.hidden = sameRole;
-    const stepName = document.querySelector('#' + resumeStep + '-tab span').textContent;
-    resumeTurn.textContent = resumeStep === 'encrypt' && !selectCopy.hidden ? '暗号文に戻る' : stepName + 'に戻る';
+    const destination = resumeStep || pausedStep;
+    // Before a swap, keep a way back to the last task without assigning a role on a tab visit.
+    if (!resumeStep) {
+        roundGuide.hidden = step !== 'home' || !destination;
+        if (roundGuide.hidden) return;
+        const tab = document.getElementById(destination + '-tab');
+        document.getElementById('round-role').textContent = '途中の手順　' + tab.querySelector('small').textContent;
+        resumeTurn.hidden = false;
+    } else {
+        const sameRole = stepRoles[step] === stepRoles[resumeStep];
+        if (sameRole) resumeStep = step;
+        resumeTurn.hidden = sameRole;
+    }
+    const stepName = document.querySelector('#' + destination + '-tab span').textContent;
+    resumeTurn.textContent = destination === 'encrypt' && !selectCopy.hidden ? '暗号文に戻る' : stepName + 'に戻る';
 });
 resumeTurn.addEventListener('click', () => {
-    document.getElementById(resumeStep + '-tab').click();
-    if (resumeStep === 'encrypt' && !selectCopy.hidden) selectCopy.focus();
+    const step = resumeStep || pausedStep;
+    document.getElementById(step + '-tab').click();
+    if (step === 'encrypt' && !selectCopy.hidden) {
+        selectCopy.focus();
+    } else if (!resumeStep && step !== 'keygen') {
+        const panel = document.getElementById(step);
+        const target = panel.querySelector('.key-display button')
+            || panel.querySelector('.key-display, .undo:not([hidden])')
+            || panel.querySelector('#plaintext, #ciphertext');
+        target.focus();
+    }
 });
 
 const swap = document.getElementById('swap');

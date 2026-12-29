@@ -1219,14 +1219,14 @@ body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow
     background:color-mix(in srgb, var(--focus) 10%, var(--background));
     border-left:4px solid var(--focus);
 }
-#swap {
+#swap, .classroom-dialog {
     width:min(92vw,30rem); padding:1.25rem; margin:auto;
     background:var(--card-bg); color:var(--text-primary);
     border:1px solid var(--border-dark); border-radius:8px;
 }
-#swap::backdrop { background:rgb(8 22 43 / .6); }
-#swap h2 { font-size:1.3rem; line-height:1.5; }
-#swap p { line-height:1.75; }
+#swap::backdrop, .classroom-dialog::backdrop { background:rgb(8 22 43 / .6); }
+#swap h2, .classroom-dialog h2 { font-size:1.3rem; line-height:1.5; }
+#swap p, .classroom-dialog p { line-height:1.75; }
 .actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.75rem; }
 .btn-modern.btn-secondary, .btn-reference, .clear {
     border:1px solid var(--primary-color);
@@ -1247,7 +1247,17 @@ body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow
     color:var(--text-primary); font-weight:600; margin-top:.55rem; line-height:1.7;
 }
 [aria-invalid=true] ~ .field-notice { color:var(--danger-color); }
-#copy-status:not(:empty) { padding:.7rem 1rem; background:color-mix(in srgb,var(--primary-color) 10%,var(--background)); }
+#copy-status:not(:empty) {
+    padding:.7rem 1rem;
+    background:color-mix(in srgb,var(--primary-color) 10%,var(--background));
+}
+#copy-status:has(+ #select-copy:not([hidden])) { scroll-margin-bottom:4rem; }
+#encrypted-result .key-display p, #decrypted-result .key-display h3 {
+    max-height:min(14rem, 25dvh);
+    overflow:auto;
+    overflow-wrap:anywhere;
+    margin-bottom:0;
+}
 #encrypted-result .key-display > div { flex-wrap:wrap; gap:.6rem; }
 #encrypted-result .key-display p { font-size:1.08rem !important; color:var(--text-primary); line-height:1.8; }
 #encrypted-result .key-display p:focus { outline:2px solid var(--primary-color); }
@@ -1293,4 +1303,41 @@ body{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow
     .modern-tabs .nav .nav-link small { font-size:12px; }
     .btn-modern.btn-primary { padding-inline:.8rem; }
     .practice-actions { gap:.5rem; }
+}
+
+.home-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; }
+#practice-open, [data-finish] {
+    display:block; background:transparent; color:var(--primary-color);
+    border:none; min-height:44px; padding:.4rem .2rem;
+    font-weight:600; text-decoration:underline; text-underline-offset:.25em;
+}
+[data-finish] { margin-left:auto; color:var(--text-secondary); }
+.undo { margin:.5rem 0 0; }
+#finish-confirm { background:#aa2833; }
+#practice { width:min(94vw,40rem); }
+#practice::backdrop { background:var(--background); }
+.practice-caption { color:var(--text-secondary); }
+#practice h3 { font-size:1.3rem; line-height:1.55; font-weight:700; margin:0 0 .9rem; }
+#practice-send h3 { color:var(--sender); }
+#practice-receive h3 { color:var(--primary-color); }
+.practice-options { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.practice-options button {
+    border:1px solid var(--border-dark); border-radius:4px;
+    color:var(--text-primary); background:var(--background); padding:.75rem;
+}
+.practice-options button:hover { border-color:currentColor; }
+.practice-options strong { display:block; font-size:1.4rem; font-variant-numeric:tabular-nums; }
+#practice-feedback { margin:.75rem 0; min-height:3.5em; font-weight:600; }
+@media(min-width:960px) {
+    #practice { font-size:1.125rem; padding:1.75rem; }
+    #practice h3 { font-size:1.5rem; }
+    .practice-options strong { font-size:1.75rem; }
+}
+@media(max-width:650px) {
+    .home-actions { gap:.25rem .5rem; font-size:.92rem; }
+    .home-actions .role-nav { width:100%; }
+    .classroom-dialog { padding:1rem; }
+    .practice-options { grid-template-columns:1fr; }
+    .practice-options button { padding:.4rem .6rem; }
+    .classroom-dialog .actions { gap:.5rem; }
 }

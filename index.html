@@ -51,6 +51,39 @@
         </div>
     </dialog>
 
+    <dialog id="practice" class="classroom-dialog" aria-labelledby="practice-title">
+        <h2 id="practice-title">受け渡しの練習</h2>
+        <p class="practice-caption">表示例です。ペアの入力は変わりません。</p>
+        <section id="practice-send" aria-labelledby="practice-send-title">
+            <h3 id="practice-send-title" tabindex="-1" autofocus>手順２　送信者<br>どちらを渡しますか？</h3>
+            <div class="practice-options">
+                <button id="practice-message" type="button">送る文（平文）<strong>かもめ</strong></button>
+                <button id="practice-current" type="button">今回の暗号文<strong>47 05 32</strong></button>
+            </div>
+        </section>
+        <section id="practice-receive" aria-labelledby="practice-receive-title" hidden>
+            <h3 id="practice-receive-title" tabindex="-1">手順３　受信者<br>届いた「47 05 32」と同じ欄は？</h3>
+            <div class="practice-options">
+                <button id="practice-new" type="button">今回の暗号文<strong>47 05 32</strong></button>
+                <button id="practice-old" type="button">前回の暗号文<strong>47 05 23</strong></button>
+            </div>
+        </section>
+        <p id="practice-feedback" role="status" aria-atomic="true"></p>
+        <div class="actions">
+            <button id="practice-next" type="button" class="btn-modern btn-primary" hidden>受信者の番を試す</button>
+            <button id="practice-close" type="button" class="btn-modern btn-secondary">ホームに戻る</button>
+        </div>
+    </dialog>
+
+    <dialog id="finish" class="classroom-dialog" aria-labelledby="finish-title" aria-describedby="finish-description">
+        <h2 id="finish-title">この端末の実習を終了しますか？</h2>
+        <p id="finish-description">全手順の入力と結果を消してホームに戻ります。端末のクリップボードには、コピーした内容が残ります。</p>
+        <div class="actions">
+            <button id="finish-cancel" type="button" class="btn-modern btn-secondary" autofocus>戻る</button>
+            <button id="finish-confirm" type="button" class="btn-modern btn-primary">消して終了する</button>
+        </div>
+    </dialog>
+
     <main class="container main-container">
         <nav class="modern-tabs" aria-label="実習の画面">
             <ul class="nav nav-pills" id="mainTabs" role="tablist" aria-label="役割ごとの操作">
@@ -83,7 +116,7 @@
 
         <div id="round-guide" hidden>
             <span id="round-role"></span>
-            <button id="resume-turn" type="button" hidden></button>
+            <button id="resume-turn" type="button" aria-describedby="round-role" hidden></button>
         </div>
 
         <div class="tab-content" id="mainTabContent">
@@ -91,9 +124,13 @@
             <div class="tab-pane show active" id="home" role="tabpanel" aria-labelledby="home-tab">
                 <h2>２人でメッセージを送り合う</h2>
                 <p class="intro">役割を決め、「あした」などの架空の文を使います。個人情報やパスワードは入れません。</p>
-                <div class="role-nav" role="group" aria-label="自分の役割から始める">
-                    <button type="button" class="btn-modern btn-primary" id="start">受信者　鍵生成へ →</button>
-                    <button type="button" data-go="encrypt">送信者　暗号化へ →</button>
+                <div class="home-actions">
+                    <div class="role-nav" role="group" aria-label="自分の役割から始める">
+                        <button type="button" class="btn-modern btn-primary" id="start">受信者　鍵生成へ →</button>
+                        <button type="button" data-go="encrypt">送信者　暗号化へ →</button>
+                    </div>
+                    <button id="practice-open" type="button" aria-haspopup="dialog" aria-controls="practice">１人で受け渡しを練習</button>
+                    <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
                 </div>
                 <section class="info-card usage-card" aria-labelledby="steps-title">
                     <h3 id="steps-title">役割ごとの手順</h3>
@@ -285,6 +322,7 @@
 
                 <div class="info-card">
                     <h3>キーボード操作</h3>
+                    <p>Tab でボタンに移動します。Mac の Safari でボタンを飛ばすときは Option＋Tab を使います。</p>
                     <p>タブに移動したら、左右の矢印で選びます。Home でホーム、End で復号に移動します。</p>
                     <div class="shortcuts-grid">
                         <div class="shortcut-item">
@@ -395,6 +433,7 @@
                     <p>公開鍵の n と e だけを伝え、秘密鍵は手元に残します。送信者が手順２で暗号文を作るのを待ちます。</p>
                     <button type="button" id="received" class="btn-modern btn-primary">暗号文を受け取ったら復号へ →</button>
                 </section>
+                <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
 
                 <footer class="page-footer">
                     <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
@@ -625,6 +664,7 @@
                     <p>今回の暗号文だけを渡します。受信者が手順３で読んだ文と、送った文を比べましょう。</p>
                     <button type="button" class="btn-modern btn-secondary" data-swap="keygen" aria-haspopup="dialog">答え合わせ後、受信者に交代</button>
                 </section>
+                <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
 
                 <footer class="page-footer">
                     <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
@@ -686,6 +726,7 @@
                     <p>相手に渡したものと、手元に残したものは何でしたか。</p>
                     <button type="button" class="btn-modern btn-secondary" data-swap="encrypt" aria-haspopup="dialog">送信者に交代</button>
                 </section>
+                <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
 
                 <footer class="page-footer">
                     <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
@@ -697,6 +738,7 @@
 
     <script src="vendor/bootstrap.bundle.min.js"></script>
     <script src="navigation.js"></script>
+    <script src="classroom.js"></script>
     <script src="pocketbell.js"></script>
     <script src="app.js"></script>
 </body>

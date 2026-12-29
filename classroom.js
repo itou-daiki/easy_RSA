@@ -1,0 +1,62 @@
+'use strict';
+
+// Keep projection and individual rehearsal separate from the pair's work.
+const practice = document.getElementById('practice');
+const sendExample = document.getElementById('practice-send');
+const receiveExample = document.getElementById('practice-receive');
+const feedback = document.getElementById('practice-feedback');
+const nextExample = document.getElementById('practice-next');
+const finish = document.getElementById('finish');
+
+function bindClassroomDialog(dialog, openers, cancel) {
+    let opener;
+    for (const button of openers) {
+        button.addEventListener('click', () => {
+            opener = button;
+            dialog.showModal();
+        });
+    }
+    dialog.addEventListener('keydown', event => event.stopPropagation());
+    cancel.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => opener.focus());
+}
+
+bindClassroomDialog(practice, [document.getElementById('practice-open')], document.getElementById('practice-close'));
+bindClassroomDialog(finish, document.querySelectorAll('[data-finish]'), document.getElementById('finish-cancel'));
+
+const responses = {
+    'practice-message': '元の文は答え合わせまで手元に残します。もう一度選びましょう。',
+    'practice-current': '今回の暗号文だけを渡します。次は受信者の番です。',
+    'practice-old': '前回の表示です。最後の２桁をもう一度見比べましょう。',
+    'practice-new': '届いた数字と同じです。読めた文を送信者と答え合わせします。'
+};
+for (const [id, response] of Object.entries(responses)) {
+    document.getElementById(id).addEventListener('click', () => {
+        feedback.textContent = response;
+        nextExample.hidden = id !== 'practice-current';
+        const target = !nextExample.hidden && nextExample.offsetHeight + feedback.offsetHeight < practice.clientHeight
+            ? nextExample : feedback;
+        target.scrollIntoView({ block: 'nearest' });
+    });
+}
+
+nextExample.addEventListener('click', () => {
+    sendExample.hidden = true;
+    receiveExample.hidden = false;
+    feedback.textContent = '';
+    nextExample.hidden = true;
+    document.getElementById('practice-receive-title').focus();
+});
+practice.addEventListener('close', () => {
+    sendExample.hidden = false;
+    receiveExample.hidden = true;
+    feedback.textContent = '';
+    nextExample.hidden = true;
+    practice.scrollTop = 0;
+});
+
+document.getElementById('finish-confirm').addEventListener('click', () => {
+    // Start a fresh document without adding a history entry for the previous turn.
+    window.scrollTo(0, 0);
+    window.location.replace(window.location.pathname);
+});
