@@ -422,7 +422,7 @@ function setupKeyboardShortcuts() {
         // Ctrl/Cmd + D でダークモード切り替え
         if ((e.ctrlKey || e.metaKey) && e.key === 'd') {
             e.preventDefault();
-            toggleTheme();
+            if (!e.repeat) document.getElementById('theme-toggle').click();
         }
 
         // Alt + 1-4 でタブ切り替え
@@ -441,42 +441,6 @@ function setupKeyboardShortcuts() {
             document.querySelector('.tab-pane.active [data-run]')?.click();
         }
     });
-}
-
-// ダークモード切り替え
-function toggleTheme() {
-    const html = document.documentElement;
-    const currentTheme = html.getAttribute('data-theme');
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    const icon = document.querySelector('#theme-toggle i');
-
-    html.setAttribute('data-theme', newTheme);
-    try { localStorage.setItem('theme', newTheme); } catch { /* タブ内だけで切替 */ }
-    themeLabel(newTheme);
-
-    // アイコンを変更
-    if (newTheme === 'dark') {
-        icon.className = 'fas fa-sun';
-    } else {
-        icon.className = 'fas fa-moon';
-    }
-}
-
-// 保存されたテーマを読み込む
-function loadTheme() {
-    let savedTheme = 'light';
-    try { if (localStorage.getItem('theme') === 'dark') savedTheme = 'dark'; } catch {}
-    themeLabel(savedTheme);
-    const html = document.documentElement;
-    const icon = document.querySelector('#theme-toggle i');
-
-    html.setAttribute('data-theme', savedTheme);
-
-    if (savedTheme === 'dark') {
-        icon.className = 'fas fa-sun';
-    } else {
-        icon.className = 'fas fa-moon';
-    }
 }
 
 // リアルタイムバリデーション
@@ -555,12 +519,6 @@ function initTooltips() {
 
 // イベントリスナーの設定
 document.addEventListener('DOMContentLoaded', () => {
-    // テーマの読み込み
-    loadTheme();
-
-    // テーマ切り替えボタン
-    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
-
     // 鍵生成タブ
     document.getElementById('prime-p').addEventListener('change', updateKeyGen);
     document.getElementById('prime-q').addEventListener('change', updateKeyGen);
@@ -585,10 +543,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initTooltips();
 });
 
-function themeLabel(theme) {
-    const button = document.getElementById('theme-toggle');
-    button.querySelector('span').textContent = theme === 'dark' ? 'ライト表示' : 'ダーク表示';
-}
 document.getElementById('start').addEventListener('click', () => {
     const tab = document.getElementById('keygen-tab');
     tab.click();

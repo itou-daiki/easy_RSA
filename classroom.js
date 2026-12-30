@@ -23,20 +23,21 @@ function showChoice(choice) {
 }
 showChoice();
 
-function bindClassroomDialog(dialog, openers, cancel) {
-    let opener;
+function bindClassroomDialog(dialog, openers, cancel, prepare) {
     for (const button of openers) {
         button.addEventListener('click', () => {
-            opener = button;
+            // Let the dialog restore focus natively, including after a pointer click in Safari.
+            // A second focus() in the queued close event can undo the next Tab.
+            button.focus({preventScroll:true});
+            prepare?.();
             dialog.showModal();
         });
     }
     dialog.addEventListener('keydown', event => event.stopPropagation());
     cancel.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => opener.focus());
 }
 
-bindClassroomDialog(practice, [document.getElementById('practice-open')], document.getElementById('practice-close'));
+bindClassroomDialog(practice, [document.getElementById('practice-open')], document.getElementById('practice-close'), resetPractice);
 bindClassroomDialog(finish, document.querySelectorAll('[data-finish]'), document.getElementById('finish-cancel'));
 bindClassroomDialog(document.getElementById('terms'), document.querySelectorAll('[aria-controls="terms"]'),
     document.getElementById('terms-close'));
@@ -66,7 +67,8 @@ nextExample.addEventListener('click', () => {
     nextExample.hidden = true;
     document.getElementById('practice-receive-title').focus();
 });
-practice.addEventListener('close', () => {
+// Reopening can precede the previous close event. Always start in individual view.
+function resetPractice() {
     setProjection(false);
     showChoice();
     sendExample.hidden = false;
@@ -74,7 +76,7 @@ practice.addEventListener('close', () => {
     feedback.textContent = '';
     nextExample.hidden = true;
     practice.scrollTop = 0;
-});
+}
 
 document.getElementById('finish-confirm').addEventListener('click', () => {
     // Start a fresh document without adding a history entry for the previous turn.

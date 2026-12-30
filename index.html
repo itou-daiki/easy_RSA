@@ -2,10 +2,22 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Import an explicit easyRSA choice only if Dit-Lab has no preference yet.
+        try {
+            if (localStorage.getItem('dit-lab-theme') === null) {
+                const legacy = localStorage.getItem('theme');
+                if (legacy === 'dark' || legacy === 'light') localStorage.setItem('dit-lab-theme', legacy);
+            }
+        } catch { /* The shared switch also works without storage. */ }
+    </script>
+    <script src="dit-theme.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>easyRSA</title>
+    <link rel="icon" type="image/svg+xml" href="dit-favicon.svg">
     <link rel="stylesheet" href="vendor/bootstrap.min.css">
     <link rel="stylesheet" href="dit-foundation.css">
+    <link rel="stylesheet" href="dit-chrome.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,18 +36,13 @@
     <header class="header-gradient">
         <div class="container">
             <div class="header-content">
-                <div class="logo-section">
-                    <svg class="brand-mark" aria-hidden="true"><use href="#mail-mark"/></svg>
-                    <div>
-                        <h1 class="header-title">easyRSA</h1>
-                        <p class="header-subtitle">公開鍵暗号の実習</p>
-                    </div>
+                <a data-dit-logo href="https://dit-lab.jp/"><img src="dit-lab.svg" alt="Dit-Lab."></a>
+                <div class="app-identity">
+                    <h1 class="header-title">easyRSA</h1>
+                    <a data-dit-credit="header" href="https://dit-lab.jp/profile/">Created by Dit-Lab,<wbr>(Daiki ITO)</a>
                 </div>
                 <button id="terms-open" type="button" aria-haspopup="dialog" aria-controls="terms"><svg class="ui-icon" aria-hidden="true"><use href="#book-icon"/></svg>用語</button>
-                <button id="theme-toggle" class="theme-toggle" type="button">
-                    <i hidden></i><span>ダーク表示</span>
-                </button>
-                <a class="dit" href="https://dit-lab.jp/"><img src="dit-lab.png" alt="Dit-Lab"></a>
+                <button id="theme-toggle" type="button" data-dit-theme-toggle aria-label="ダークモード" aria-pressed="false"></button>
             </div>
         </div>
     </header>
@@ -372,7 +379,7 @@
                     <p>タブに移動したら、左右の矢印で選びます。Home でホーム、End で復号に移動します。</p>
                     <div class="shortcuts-grid">
                         <div class="shortcut-item">
-                            <kbd>Ctrl</kbd> + <kbd>D</kbd>
+                            <kbd>Ctrl / ⌘</kbd> + <kbd>D</kbd>
                             <span>ダークモード切り替え</span>
                         </div>
                         <div class="shortcut-item">
@@ -385,11 +392,6 @@
                         </div>
                     </div>
                 </div>
-
-                <footer class="page-footer">
-                    <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
-                    <p class="copyright">Created by Dit-Lab,(Daiki ITO)<br>© 2022-2025 Dit-Lab.(Daiki Ito). All Rights Reserved.</p>
-                </footer>
             </div>
 
             <!-- 鍵生成 -->
@@ -480,11 +482,6 @@
                     <button type="button" id="received" class="btn-modern btn-primary">暗号文を受け取ったら復号へ →</button>
                 </section>
                 <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
-
-                <footer class="page-footer">
-                    <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
-                    <p class="copyright">Created by Dit-Lab,(Daiki ITO)<br>© 2022-2025 Dit-Lab.(Daiki Ito). All Rights Reserved.</p>
-                </footer>
             </div>
 
             <!-- 暗号化 -->
@@ -716,11 +713,6 @@
                     <button type="button" class="btn-modern btn-secondary" data-swap="keygen" aria-haspopup="dialog">答え合わせ後、受信者に交代</button>
                 </section>
                 <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
-
-                <footer class="page-footer">
-                    <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
-                    <p class="copyright">Created by Dit-Lab,(Daiki ITO)<br>© 2022-2025 Dit-Lab.(Daiki Ito). All Rights Reserved.</p>
-                </footer>
             </div>
 
             <!-- 復号 -->
@@ -779,14 +771,16 @@
                     <button type="button" class="btn-modern btn-secondary" data-swap="encrypt" aria-haspopup="dialog">送信者に交代</button>
                 </section>
                 <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
-
-                <footer class="page-footer">
-                    <p><i class="fas fa-envelope"></i> ご意見・ご要望は <a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">こちら</a></p>
-                    <p class="copyright">Created by Dit-Lab,(Daiki ITO)<br>© 2022-2025 Dit-Lab.(Daiki Ito). All Rights Reserved.</p>
-                </footer>
             </div>
         </div>
     </main>
+    <footer class="container">
+        <div class="page-footer">
+            <p><a href="https://forms.gle/G5sMYm7dNpz2FQtU9" target="_blank" rel="noopener">ご意見・ご要望<span class="visually-hidden">（新しいタブで開く）</span></a></p>
+            <a data-dit-credit="footer" href="https://dit-lab.jp/profile/">Created by Dit-Lab,(Daiki ITO)</a>
+            <p class="copyright">© 2022-2025 Dit-Lab.(Daiki Ito). All Rights Reserved.</p>
+        </div>
+    </footer>
 
     <script src="vendor/bootstrap.bundle.min.js"></script>
     <script src="navigation.js"></script>
