@@ -7,6 +7,21 @@ const receiveExample = document.getElementById('practice-receive');
 const feedback = document.getElementById('practice-feedback');
 const nextExample = document.getElementById('practice-next');
 const finish = document.getElementById('finish');
+const projection = document.getElementById('projection');
+const options = practice.querySelectorAll('.practice-options button');
+
+function setProjection(enabled) {
+    practice.classList.toggle('projected', enabled);
+    document.getElementById('view-mode').textContent = enabled ? '投影表示' : '個人練習';
+    projection.querySelector('span').textContent = enabled ? '個人表示に戻す' : '投影用に拡大';
+}
+projection.addEventListener('click', () => setProjection(!practice.classList.contains('projected')));
+
+// Keyboard focus moves to the next action. Keep the chosen field identifiable on its own.
+function showChoice(choice) {
+    for (const option of options) option.setAttribute('aria-pressed', String(option === choice));
+}
+showChoice();
 
 function bindClassroomDialog(dialog, openers, cancel) {
     let opener;
@@ -31,7 +46,8 @@ const responses = {
     'practice-new': '届いた数字と同じです。読めた文を送信者と答え合わせします。'
 };
 for (const [id, response] of Object.entries(responses)) {
-    document.getElementById(id).addEventListener('click', () => {
+    document.getElementById(id).addEventListener('click', event => {
+        showChoice(event.currentTarget);
         feedback.textContent = response;
         nextExample.hidden = id !== 'practice-current';
         const target = !nextExample.hidden && nextExample.offsetHeight + feedback.offsetHeight < practice.clientHeight
@@ -41,6 +57,7 @@ for (const [id, response] of Object.entries(responses)) {
 }
 
 nextExample.addEventListener('click', () => {
+    showChoice();
     sendExample.hidden = true;
     receiveExample.hidden = false;
     feedback.textContent = '';
@@ -48,6 +65,8 @@ nextExample.addEventListener('click', () => {
     document.getElementById('practice-receive-title').focus();
 });
 practice.addEventListener('close', () => {
+    setProjection(false);
+    showChoice();
     sendExample.hidden = false;
     receiveExample.hidden = true;
     feedback.textContent = '';

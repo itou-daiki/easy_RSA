@@ -5,21 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>easyRSA</title>
     <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="dit-foundation.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="mail-mark" viewBox="0 0 40 40">
+            <path d="M3 14V8a2 2 0 0 1 2-2h19l7 7m-20 3h24a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2ZM10 18l13 10 13-10M2 21h2m-3 6h3"/>
+        </symbol>
+        <symbol id="screen-icon" viewBox="0 0 24 24">
+            <path d="M2 4h20M4 4v12h16V4m-8 12v5m-4 0h8"/>
+        </symbol>
+        <symbol id="book-icon" viewBox="0 0 24 24">
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+        </symbol>
+    </svg>
     <!-- Header -->
     <header class="header-gradient">
         <div class="container">
             <div class="header-content">
                 <div class="logo-section">
-
+                    <svg class="brand-mark" aria-hidden="true"><use href="#mail-mark"/></svg>
                     <div>
                         <h1 class="header-title">easyRSA</h1>
                         <p class="header-subtitle">公開鍵暗号の実習</p>
                     </div>
                 </div>
-                <button id="terms-open" type="button" aria-haspopup="dialog" aria-controls="terms">用語</button>
+                <button id="terms-open" type="button" aria-haspopup="dialog" aria-controls="terms"><svg class="ui-icon" aria-hidden="true"><use href="#book-icon"/></svg>用語</button>
                 <button id="theme-toggle" class="theme-toggle" type="button">
                     <i hidden></i><span>ダーク表示</span>
                 </button>
@@ -51,27 +63,48 @@
         </div>
     </dialog>
 
-    <dialog id="practice" class="classroom-dialog" aria-labelledby="practice-title">
-        <h2 id="practice-title">受け渡しの練習</h2>
-        <p class="practice-caption">表示例です。ペアの入力は変わりません。</p>
-        <section id="practice-send" aria-labelledby="practice-send-title">
-            <h3 id="practice-send-title" tabindex="-1" autofocus>手順２　送信者<br>どちらを渡しますか？</h3>
-            <div class="practice-options">
-                <button id="practice-message" type="button">送る文（平文）<strong>かもめ</strong></button>
-                <button id="practice-current" type="button">今回の暗号文<strong>47 05 32</strong></button>
+    <dialog id="practice" class="classroom-dialog" aria-labelledby="practice-title" aria-describedby="view-mode">
+        <div class="practice-bar">
+            <div class="logo-section">
+                <svg class="brand-mark" aria-hidden="true"><use href="#mail-mark"/></svg>
+                <span class="header-title">easyRSA</span>
             </div>
-        </section>
-        <section id="practice-receive" aria-labelledby="practice-receive-title" hidden>
-            <h3 id="practice-receive-title" tabindex="-1">手順３　受信者<br>届いた「47 05 32」と同じ欄は？</h3>
-            <div class="practice-options">
-                <button id="practice-new" type="button">今回の暗号文<strong>47 05 32</strong></button>
-                <button id="practice-old" type="button">前回の暗号文<strong>47 05 23</strong></button>
+            <span id="view-mode" aria-live="polite">個人練習</span>
+            <button id="projection" type="button" class="btn-modern btn-secondary">
+                <svg class="ui-icon" aria-hidden="true"><use href="#screen-icon"/></svg><span>投影用に拡大</span>
+            </button>
+        </div>
+        <div class="practice-sheet">
+            <div class="practice-heading">
+                <h2 id="practice-title">受け渡しの練習</h2>
+                <p class="practice-caption">表示例です。ペアの入力は残ります。</p>
             </div>
-        </section>
-        <p id="practice-feedback" role="status" aria-atomic="true"></p>
-        <div class="actions">
-            <button id="practice-next" type="button" class="btn-modern btn-primary" hidden>受信者の番を試す</button>
-            <button id="practice-close" type="button" class="btn-modern btn-secondary">ホームに戻る</button>
+            <div class="transfer" aria-hidden="true">
+                <img src="handoff.svg" alt="" width="680" height="174">
+                <div class="transfer-labels">
+                    <span>送信者</span>
+                    <span>受信者</span>
+                </div>
+            </div>
+            <section id="practice-send" aria-labelledby="practice-send-title">
+                <h3 id="practice-send-title" tabindex="-1" autofocus><span>手順２　送信者</span>どちらを渡しますか？</h3>
+                <div class="practice-options">
+                    <button id="practice-message" type="button">送る文（平文）<strong>かもめ</strong></button>
+                    <button id="practice-current" type="button">今回の暗号文<strong>47 05 32</strong></button>
+                </div>
+            </section>
+            <section id="practice-receive" aria-labelledby="practice-receive-title" hidden>
+                <h3 id="practice-receive-title" tabindex="-1"><span>手順３　受信者</span>届いた「47 05 32」と同じ欄は？</h3>
+                <div class="practice-options">
+                    <button id="practice-new" type="button">今回の暗号文<strong>47 05 32</strong></button>
+                    <button id="practice-old" type="button">前回の暗号文<strong>47 05 23</strong></button>
+                </div>
+            </section>
+            <p id="practice-feedback" role="status" aria-atomic="true"></p>
+            <div class="actions">
+                <button id="practice-next" type="button" class="btn-modern btn-primary" hidden>受信者の番を試す</button>
+                <button id="practice-close" type="button" class="btn-modern btn-secondary">ホームに戻る</button>
+            </div>
         </div>
     </dialog>
 
@@ -122,15 +155,22 @@
         <div class="tab-content" id="mainTabContent">
             <!-- トップページ -->
             <div class="tab-pane show active" id="home" role="tabpanel" aria-labelledby="home-tab">
-                <h2>２人でメッセージを送り合う</h2>
-                <p class="intro">役割を決め、「あした」などの架空の文を使います。個人情報やパスワードは入れません。</p>
-                <div class="home-actions">
-                    <div class="role-nav" role="group" aria-label="自分の役割から始める">
-                        <button type="button" class="btn-modern btn-primary" id="start">受信者　鍵生成へ →</button>
-                        <button type="button" data-go="encrypt">送信者　暗号化へ →</button>
+                <div class="entry">
+                    <div class="entry-actions">
+                        <h2>２人でメッセージを送り合う</h2>
+                        <p class="intro">役割を決め、「あした」などの架空の文を使います。<span>個人情報やパスワードは入れません。</span></p>
+                        <div class="home-actions">
+                            <div class="role-nav" role="group" aria-label="自分の役割から始める">
+                                <button type="button" class="btn-modern btn-primary" id="start">受信者　鍵生成へ →</button>
+                                <button type="button" data-go="encrypt">送信者　暗号化へ →</button>
+                            </div>
+                            <button id="practice-open" type="button" aria-haspopup="dialog" aria-controls="practice">
+                                <svg class="ui-icon" aria-hidden="true"><use href="#screen-icon"/></svg>１人で受け渡しを練習
+                            </button>
+                            <small>投影にも使えます</small>
+                        </div>
                     </div>
-                    <button id="practice-open" type="button" aria-haspopup="dialog" aria-controls="practice">１人で受け渡しを練習</button>
-                    <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
+                    <img class="entry-art" src="handoff.svg" width="680" height="174" alt="送信者から受信者へメッセージを渡す様子">
                 </div>
                 <section class="info-card usage-card" aria-labelledby="steps-title">
                     <h3 id="steps-title">役割ごとの手順</h3>
@@ -157,7 +197,10 @@
                             </div>
                         </li>
                     </ol>
-                    <p class="reflect">相手に渡したものと手元に残したものを比べて、役割を交代しましょう。</p>
+                    <div class="review">
+                        <p class="reflect">相手に渡したものと手元に残したものを比べて、役割を交代しましょう。</p>
+                        <button type="button" data-finish aria-haspopup="dialog">実習を終了</button>
+                    </div>
                 </section>
 
                 <div class="pocketbell-section">
@@ -657,8 +700,13 @@
                 </div>
 
                 <div id="encrypted-result"></div>
-                <div id="copy-status" role="status" aria-atomic="true"></div>
-                <button type="button" id="select-copy" class="clear" aria-describedby="copy-status" hidden>暗号文を選択</button>
+                <div id="copy-recovery">
+                    <div class="copy-guidance">
+                        <div id="copy-turn" class="turn-path"><span>今は送信者</span><span>次は受信者</span></div>
+                        <div id="copy-status" role="status" aria-atomic="true"></div>
+                    </div>
+                    <button type="button" id="select-copy" class="clear" aria-describedby="copy-turn copy-status" hidden>暗号文を選択</button>
+                </div>
                 <section class="handoff" hidden>
                     <h3>渡したら、受信者の番です</h3>
                     <p>今回の暗号文だけを渡します。受信者が手順３で読んだ文と、送った文を比べましょう。</p>
@@ -721,6 +769,7 @@
 
                 <div id="decrypted-result"></div>
                 <section class="handoff" hidden>
+                    <div class="turn-path"><span>３　受信者</span><span>２人で確認</span></div>
                     <h3>２人で答え合わせ</h3>
                     <p>送信者の文と同じですか。違ったら、受け取った数字や入力欄を見直しましょう。</p>
                     <p>相手に渡したものと、手元に残したものは何でしたか。</p>

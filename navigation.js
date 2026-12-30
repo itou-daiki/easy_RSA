@@ -216,6 +216,21 @@ for (const result of [document.getElementById('keygen-result'), sentResult, docu
     }).observe(result, { childList: true, subtree: first });
 }
 
+// The length of the message and the user's text size both change the space needed
+// for the manual action. Scroll the complete instructions into view after layout.
+const recovery = document.getElementById('copy-recovery');
+new MutationObserver(() => {
+    if (selectCopy.hidden || !recovery.getClientRects().length || document.querySelector('dialog[open]')) return;
+    const status = document.getElementById('copy-status');
+    const selecting = document.activeElement === sentResult.querySelector('.key-display p');
+    const target = selecting ? status : recovery;
+    if (target.offsetHeight <= window.innerHeight) {
+        target.scrollIntoView({ block: 'nearest' });
+    } else if (!selecting) {
+        selectCopy.scrollIntoView({ block: 'nearest' });
+    }
+}).observe(recovery, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+
 selectCopy.addEventListener('click', () => {
     const text = sentResult.querySelector('.key-display p');
     if (!text) return;
