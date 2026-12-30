@@ -16,13 +16,6 @@ document.querySelector('[data-go="encrypt"]').addEventListener('click', () => {
     document.getElementById('encrypt-tab').click();
 });
 
-const terms = document.getElementById('terms');
-const openTerms = document.getElementById('terms-open');
-openTerms.addEventListener('click', () => terms.showModal());
-document.getElementById('terms-close').addEventListener('click', () => terms.close());
-terms.addEventListener('close', () => openTerms.focus());
-terms.addEventListener('keydown', event => event.stopPropagation());
-
 // Some browsers scroll the page instead of the focused reference table.
 function enableTableNavigation(region) {
     region.addEventListener('keydown', event => {
@@ -65,6 +58,14 @@ document.querySelectorAll('.pocketbell-table-container').forEach(enableTableNavi
 const resetMessages = [];
 let pausedStep;
 
+// Clearing one field should not hide the way back to the other draft or its undo button.
+function remainingMessageStep() {
+    for (const field of document.querySelectorAll('#plaintext, #ciphertext')) {
+        const panel = field.closest('.tab-pane');
+        if (field.value.trim() || panel.querySelector('.undo:not([hidden])')) return panel.id;
+    }
+}
+
 // The same field guidance applies to a click, Enter and the execution shortcut.
 function bindPracticeAction(step, run) {
     const panel = document.getElementById(step);
@@ -102,8 +103,8 @@ function bindPracticeAction(step, run) {
         result.replaceChildren();
         if (event.target === message) {
             forgetMessage();
-            if (message.value) pausedStep = step;
-            else if (pausedStep === step) pausedStep = undefined;
+            if (message.value.trim()) pausedStep = step;
+            else if (pausedStep === step) pausedStep = remainingMessageStep();
         }
         if (notes.has(event.target)) resetNote(event.target);
         if (!message.value.trim()) panel.querySelector('#plaintext-result')?.replaceChildren();
@@ -265,7 +266,9 @@ tabs.addEventListener('show.bs.tab', event => {
         roundGuide.hidden = step !== 'home' || !destination;
         if (roundGuide.hidden) return;
         const tab = document.getElementById(destination + '-tab');
-        document.getElementById('round-role').textContent = '途中の手順　' + tab.querySelector('small').textContent;
+        const canUndo = document.querySelector('#' + destination + ' .undo:not([hidden])');
+        document.getElementById('round-role').textContent = '途中の手順　' + tab.querySelector('small').textContent
+            + (canUndo ? '（文を戻せます）' : '');
         resumeTurn.hidden = false;
     } else {
         const sameRole = stepRoles[step] === stepRoles[resumeStep];

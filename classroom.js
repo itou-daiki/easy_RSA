@@ -38,6 +38,8 @@ function bindClassroomDialog(dialog, openers, cancel) {
 
 bindClassroomDialog(practice, [document.getElementById('practice-open')], document.getElementById('practice-close'));
 bindClassroomDialog(finish, document.querySelectorAll('[data-finish]'), document.getElementById('finish-cancel'));
+bindClassroomDialog(document.getElementById('terms'), document.querySelectorAll('[aria-controls="terms"]'),
+    document.getElementById('terms-close'));
 
 const responses = {
     'practice-message': '元の文は答え合わせまで手元に残します。もう一度選びましょう。',

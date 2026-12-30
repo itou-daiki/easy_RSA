@@ -1405,7 +1405,8 @@ body:has(#practice[open]) { overflow:hidden; }
 }
 #projection { margin-left:auto; font-size:.9375rem; }
 .practice-sheet { max-width:var(--sheet-width); margin:32px auto 0; }
-.practice-heading { display:flex; align-items:baseline; gap:4px 16px; flex-wrap:wrap; justify-content:space-between; }
+.practice-heading { display:flex; align-items:center; gap:4px 16px; flex-wrap:wrap; }
+#practice-terms { margin-left:auto; font-size:.9375rem; white-space:nowrap; }
 #practice-title { font-size:1.625em; font-weight:700; margin:0; }
 #practice .practice-caption { color:var(--dit-muted); font-size:.9375em; margin:0; }
 .transfer { max-width:var(--art-width); margin:24px auto; }
@@ -1471,6 +1472,9 @@ body:has(#practice[open]) { overflow:hidden; }
 .projected .transfer { margin-block:16px; }
 @media(max-width:650px) {
     .practice-bar .header-title { font-size:22px; }
+    .practice-heading { display:grid; grid-template-columns:1fr auto; gap:4px 8px; }
+    #practice-terms { grid-area:1 / 2; padding:4px 8px; gap:4px; }
+    .practice-heading .practice-caption { grid-column:1 / -1; }
     #view-mode { font-size:14px; padding-left:8px; }
     #projection { padding:6px; gap:4px; font-size:14px; }
     .practice-sheet { margin-top:20px; }
@@ -1529,8 +1533,10 @@ body:has(#practice[open]) { overflow:hidden; }
 }
 @media(max-height:600px) and (max-width:650px) {
     #practice.projected { font-size:1.0625rem; }
-    #practice .transfer { margin-block:8px; }
-    #practice h3 { gap:4px; padding-top:8px; }
+    #practice .practice-sheet { margin-top:8px; }
+    #practice .transfer { margin-block:4px; }
+    #practice h3 { font-size:1em; gap:4px; padding-top:8px; }
+    #practice h3 span { font-size:.875rem; }
     #practice-feedback { margin-block:8px; line-height:1.5; }
     .practice-options button { flex-direction:row; flex-wrap:wrap; gap:8px; padding:8px 26px 8px 8px; }
     .practice-options button::after { right:8px; }
